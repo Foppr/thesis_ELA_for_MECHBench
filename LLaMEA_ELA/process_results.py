@@ -12,6 +12,7 @@ from matplotlib.lines import Line2D
 import matplotlib.lines as mlines
 from scipy.stats import kendalltau
 import pflacco.classical_ela_features as ela
+import re
 
 
 class LLaMEAAnalyzer:
@@ -2282,6 +2283,518 @@ class LLaMEAAnalyzer:
             plt.savefig(f"{self.save_folder_name}/{save_path}_{metric}_p{p}.png", dpi=900)
             plt.close()
 
+    @staticmethod
+    def _parse_metadata(entry: dict) -> dict:
+        meta = entry.get("metadata")
+        if isinstance(meta, str):
+            try:
+                meta = json.loads(meta)
+            except json.JSONDecodeError:
+                return {}
+        return meta if isinstance(meta, dict) else {}
+
+    @staticmethod
+    def _to_float_or_nan(val) -> float:
+        if val is None or isinstance(val, bool):
+            return np.nan
+        try:
+            f = float(val)
+            return f if np.isfinite(f) else np.nan
+        except (TypeError, ValueError):
+            return np.nan
+
+    @staticmethod
+    def _mean_and_se(arrays: list[np.ndarray]):
+        max_len = max(len(a) for a in arrays)
+        padded = np.full((len(arrays), max_len), np.nan, dtype=float)
+        for idx, a in enumerate(arrays):
+            padded[idx, : len(a)] = a
+
+        n_valid = np.sum(~np.isnan(padded), axis=0)
+        mean_curve = np.nanmean(padded, axis=0)
+
+        std_curve = np.zeros(max_len, dtype=float)
+        multi_mask = n_valid >= 2
+        if np.any(multi_mask):
+            std_curve[multi_mask] = np.nanstd(padded[:, multi_mask], axis=0, ddof=1)
+        se_curve = np.where(multi_mask, std_curve / np.sqrt(np.maximum(n_valid, 1)), 0.0)
+        return np.arange(0, max_len), mean_curve, se_curve, multi_mask
+
+    def plot_manhattan_reference_evolution(
+        self,
+        bbob_dir: str,
+        logs_dir: str,
+        fids=None,
+        dims=None,
+        es_configs=("1E1", "2E4", "4E8"),
+        ref_iids=(2, 3, 4, 5),
+        target_iid: int = 1,
+        budget: int = 100,
+        ylim=(0, 5),
+        metric: str = "raw_manhattan",
+        save_folder: str = "analysis/manhattan_evolution",
+    ):
+        bbob_pattern = re.compile(r"^bbob_f(\d+)_iid(\d+)_dim(\d+)_minmax\.csv$")
+        available_bbob = {}
+        for fname in os.listdir(bbob_dir):
+            match = bbob_pattern.match(fname)
+            if match:
+                f_val, i_val, d_val = map(int, match.groups())
+                available_bbob[(f_val, i_val, d_val)] = os.path.join(bbob_dir, fname)
+
+        if not available_bbob:
+            print(f"No matching bbob_f*_iid*_dim*_minmax.csv files found in {bbob_dir}")
+            return
+
+        exp_pattern = re.compile(
+            r"^exp-(\d{2})-(\d{2})_(\d{6})-f(\d+)_\(([^)]+)\)_seed(\d+)$"
+        )
+        latest_exps = {}
+        for root, dirs, _files in os.walk(logs_dir):
+            for dname in dirs:
+                m = exp_pattern.match(dname)
+                if not m:
+                    continue
+                month, day, hhmmss, fid_s, cfg_s, seed_s = m.groups()
+                m_dim = re.search(r"(?:^|[\\/])dim(\d+)(?:$|[\\/])", root)
+                if not m_dim:
+                    continue
+                key = (int(m_dim.group(1)), int(fid_s), cfg_s, int(seed_s))
+                sort_key = (int(month), int(day), int(hhmmss), dname)
+                full_path = os.path.join(root, dname)
+                if key not in latest_exps or sort_key > latest_exps[key][0]:
+                    latest_exps[key] = (sort_key, full_path)
+
+        def load_seed_individual_curve(exp_dir: str, max_budget: int):
+            log_path = os.path.join(exp_dir, "log.jsonl")
+            if not os.path.exists(log_path):
+                return None
+
+            vals = []
+            with open(log_path, "r", encoding="utf-8", errors="ignore") as fh:
+                for line in fh:
+                    if len(vals) >= max_budget:
+                        break
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        entry = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+
+                    if metric == "raw_manhattan":
+                        meta = self._parse_metadata(entry)
+                        raw_val = meta.get("Raw manhattan distance (min-max normalized)")
+                    else:
+                        raw_val = entry.get("fitness")
+
+                    vals.append(self._to_float_or_nan(raw_val))
+
+            if not vals:
+                return None
+
+            arr = np.asarray(vals, dtype=float)
+            if np.all(np.isnan(arr)):
+                return None
+
+            curve = np.full(len(arr), np.nan, dtype=float)
+            running_best = np.nan
+            for i, v in enumerate(arr):
+                if np.isfinite(v):
+                    running_best = v if np.isnan(running_best) else min(running_best, v)
+                curve[i] = running_best
+            return curve
+
+        discovered_fids = sorted({k[0] for k in available_bbob})
+        discovered_dims = sorted({k[2] for k in available_bbob})
+        target_fids = sorted(fids) if fids is not None else discovered_fids
+        target_dims = sorted(dims) if dims is not None else discovered_dims
+
+        out_dir = os.path.join(self.save_folder_name, save_folder)
+        os.makedirs(out_dir, exist_ok=True)
+
+        def load_feature_map(path: str) -> pd.Series:
+            df_feat = pd.read_csv(path)
+            if hasattr(self, "features") and self.features is not None:
+                df_feat = df_feat[df_feat["feature"].isin(self.features)]
+            return df_feat.set_index("feature")["value"]
+
+        es_colors = {"1E1": "#1f77b4", "2E4": "#ff7f0e", "4E8": "#2ca02c"}
+        iid_markers = {
+            2: {"marker": "*", "label": "IID 2", "offset": 0},
+            3: {"marker": "s", "label": "IID 3", "offset": 4},
+            4: {"marker": "^", "label": "IID 4", "offset": 8},
+            5: {"marker": "D", "label": "IID 5", "offset": 12},
+        }
+
+        for dim in target_dims:
+            for fid in target_fids:
+                target_path = available_bbob.get((fid, target_iid, dim))
+                if target_path is None:
+                    continue
+                target_vec = load_feature_map(target_path)
+
+                config_curves = {}
+                max_ind = 0
+                for cfg in es_configs:
+                    matching_keys = [
+                        k for k in latest_exps
+                        if k[0] == dim and k[1] == fid and k[2] == cfg
+                    ]
+                    seed_arrays = []
+                    for k in sorted(matching_keys, key=lambda x: x[3]):
+                        c_arr = load_seed_individual_curve(latest_exps[k][1], budget)
+                        if c_arr is not None and not np.all(np.isnan(c_arr)):
+                            seed_arrays.append(c_arr)
+                            max_ind = max(max_ind, len(c_arr) - 1)
+                    if seed_arrays:
+                        config_curves[cfg] = seed_arrays
+
+                x_max = max_ind if max_ind > 0 else budget
+                x_vals = np.arange(0, x_max + 1)
+
+                fig, ax = plt.subplots(figsize=(9.0, 5.4), dpi=300)
+                plotted_any = False
+
+                for cfg in es_configs:
+                    arrays = config_curves.get(cfg, [])
+                    if not arrays:
+                        continue
+                    inds_cfg, mean_curve, se_curve, multi_mask = self._mean_and_se(arrays)
+                    color = es_colors.get(cfg, None)
+                    ax.plot(
+                        inds_cfg, mean_curve, color=color, linestyle="-",
+                        linewidth=2.0, label=f"({cfg}) [n={len(arrays)}]", zorder=4,
+                    )
+                    if np.any(multi_mask):
+                        ax.fill_between(
+                            inds_cfg, mean_curve - se_curve, mean_curve + se_curve,
+                            where=multi_mask, color=color, alpha=0.20, linewidth=0, zorder=3,
+                        )
+                    plotted_any = True
+
+                mark_step = max(1, x_max // 16)
+                for iid in ref_iids:
+                    ref_path = available_bbob.get((fid, iid, dim))
+                    if ref_path is None:
+                        continue
+                    ref_vec = load_feature_map(ref_path)
+                    aligned_t, aligned_r = target_vec.align(ref_vec, join="inner")
+                    if aligned_t.empty:
+                        continue
+
+                    dist = float(np.sum(np.abs(aligned_t.to_numpy(dtype=float) - aligned_r.to_numpy(dtype=float))))
+                    m_info = iid_markers.get(iid, {"marker": "o", "label": f"IID {iid}", "offset": 0})
+                    start_offset = m_info["offset"] % mark_step
+
+                    ax.plot(
+                        x_vals, np.full_like(x_vals, dist, dtype=float),
+                        color="#444444", linestyle=":", linewidth=0.9,
+                        marker=m_info["marker"],
+                        markersize=6.0 if m_info["marker"] == "*" else 4.8,
+                        markevery=(start_offset, mark_step), alpha=0.85,
+                        label=m_info["label"], zorder=2,
+                    )
+                    plotted_any = True
+
+                if not plotted_any:
+                    plt.close(fig)
+                    continue
+
+                ax.set_xlim(0, x_max)
+                if ylim is not None:
+                    ax.set_ylim(ylim[0], ylim[1])
+                ax.set_xlabel("Individual")
+                ax.set_ylabel(f"Best Manhattan Distance to IID {target_iid}")
+                ax.set_title(f"Manhattan Distance Evolution — FID {fid}, Dim {dim} (Budget ≤ {budget})")
+                ax.grid(True, linestyle=":", alpha=0.45)
+                ax.legend(loc="best", frameon=True, ncol=2)
+
+                plt.tight_layout()
+                save_path = os.path.join(out_dir, f"manhattan_f{fid}_dim{dim}.png")
+                plt.savefig(save_path, bbox_inches="tight")
+                plt.close(fig)
+                print(f"Saved {save_path}")
+
+    def plot_per_feature_distance_evolution(
+        self,
+        bbob_dir: str,
+        logs_dir: str,
+        mode: str = "pooled",
+        features=None,
+        fids=None,
+        dims=None,
+        es_configs=("1E1", "2E4", "4E8"),
+        ref_iids=(2, 3, 4, 5),
+        target_iid: int = 1,
+        budget: int = 100,
+        ylim=(0, 1.05),
+        save_folder: str = "analysis/per_feature_evolution",
+    ):
+        """
+        mode="pooled": Generates 11 plots (one per feature), pooling seeds across all
+                       selected (dim, fid) pairs into mean +/- SE per ES config.
+        mode="per_pair": Generates 11 plots per (dim, fid) pair (no cross-dim/fid averaging),
+                         showing seed mean +/- SE per ES config for that specific (dim, fid).
+        """
+        if mode not in ("pooled", "per_pair"):
+            raise ValueError("mode must be 'pooled' or 'per_pair'")
+
+        bbob_pattern = re.compile(r"^bbob_f(\d+)_iid(\d+)_dim(\d+)_minmax\.csv$")
+        available_bbob = {}
+        for fname in os.listdir(bbob_dir):
+            match = bbob_pattern.match(fname)
+            if match:
+                f_val, i_val, d_val = map(int, match.groups())
+                available_bbob[(f_val, i_val, d_val)] = os.path.join(bbob_dir, fname)
+
+        if not available_bbob:
+            print(f"No matching bbob_f*_iid*_dim*_minmax.csv files found in {bbob_dir}")
+            return
+
+        feature_list = list(features) if features is not None else (
+            list(self.features) if hasattr(self, "features") and self.features is not None else None
+        )
+        if not feature_list:
+            sample_csv = next(iter(available_bbob.values()))
+            feature_list = list(pd.read_csv(sample_csv)["feature"])
+
+        exp_pattern = re.compile(
+            r"^exp-(\d{2})-(\d{2})_(\d{6})-f(\d+)_\(([^)]+)\)_seed(\d+)$"
+        )
+        latest_exps = {}
+        for root, dirs, _files in os.walk(logs_dir):
+            for dname in dirs:
+                m = exp_pattern.match(dname)
+                if not m:
+                    continue
+                month, day, hhmmss, fid_s, cfg_s, seed_s = m.groups()
+                m_dim = re.search(r"(?:^|[\\/])dim(\d+)(?:$|[\\/])", root)
+                if not m_dim:
+                    continue
+                key = (int(m_dim.group(1)), int(fid_s), cfg_s, int(seed_s))
+                sort_key = (int(month), int(day), int(hhmmss), dname)
+                full_path = os.path.join(root, dname)
+                if key not in latest_exps or sort_key > latest_exps[key][0]:
+                    latest_exps[key] = (sort_key, full_path)
+
+        discovered_fids = sorted({k[0] for k in available_bbob})
+        discovered_dims = sorted({k[2] for k in available_bbob})
+        target_fids = sorted(fids) if fids is not None else discovered_fids
+        target_dims = sorted(dims) if dims is not None else discovered_dims
+
+        feat_maps = {}
+        for (f_val, i_val, d_val), fpath in available_bbob.items():
+            feat_maps[(d_val, f_val, i_val)] = pd.read_csv(fpath).set_index("feature")["value"]
+
+        def load_seed_feature_curve(exp_dir: str, feat_name: str, target_val: float, max_budget: int):
+            log_path = os.path.join(exp_dir, "log.jsonl")
+            if not os.path.exists(log_path) or not np.isfinite(target_val):
+                return None
+
+            dists = []
+            with open(log_path, "r", encoding="utf-8", errors="ignore") as fh:
+                for line in fh:
+                    if len(dists) >= max_budget:
+                        break
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        entry = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+
+                    meta = self._parse_metadata(entry)
+                    proxy_map = meta.get("Proxy min-max ELA values") or {}
+                    f_val = self._to_float_or_nan(proxy_map.get(feat_name))
+                    dists.append(abs(f_val - target_val) if np.isfinite(f_val) else np.nan)
+
+            if not dists:
+                return None
+
+            arr = np.asarray(dists, dtype=float)
+            if np.all(np.isnan(arr)):
+                return None
+
+            curve = np.full(len(arr), np.nan, dtype=float)
+            running_best = np.nan
+            for i, v in enumerate(arr):
+                if np.isfinite(v):
+                    running_best = v if np.isnan(running_best) else min(running_best, v)
+                curve[i] = running_best
+            return curve
+
+        base_out_dir = os.path.join(self.save_folder_name, save_folder)
+        os.makedirs(base_out_dir, exist_ok=True)
+
+        es_colors = {"1E1": "#1f77b4", "2E4": "#ff7f0e", "4E8": "#2ca02c"}
+        iid_markers = {
+            2: {"marker": "*", "label": "IID 2", "offset": 0},
+            3: {"marker": "s", "label": "IID 3", "offset": 4},
+            4: {"marker": "^", "label": "IID 4", "offset": 8},
+            5: {"marker": "D", "label": "IID 5", "offset": 12},
+        }
+
+        def render_feature_fig(feat, title_str, out_file, config_curves, iid_levels, max_ind):
+            x_max = max_ind if max_ind > 0 else budget
+            x_vals = np.arange(0, x_max + 1)
+
+            fig, ax = plt.subplots(figsize=(9.0, 5.4), dpi=300)
+            plotted_any = False
+
+            for cfg in es_configs:
+                arrays = config_curves.get(cfg, [])
+                if not arrays:
+                    continue
+                inds_cfg, mean_curve, se_curve, multi_mask = self._mean_and_se(arrays)
+                color = es_colors.get(cfg, None)
+                ax.plot(
+                    inds_cfg, mean_curve, color=color, linestyle="-",
+                    linewidth=2.0, label=f"({cfg}) [n={len(arrays)}]", zorder=4,
+                )
+                if np.any(multi_mask):
+                    ax.fill_between(
+                        inds_cfg, mean_curve - se_curve, mean_curve + se_curve,
+                        where=multi_mask, color=color, alpha=0.20, linewidth=0, zorder=3,
+                    )
+                plotted_any = True
+
+            mark_step = max(1, x_max // 16)
+            for iid in ref_iids:
+                level = iid_levels.get(iid)
+                if level is None or not np.isfinite(level):
+                    continue
+                m_info = iid_markers.get(iid, {"marker": "o", "label": f"IID {iid}", "offset": 0})
+                start_offset = m_info["offset"] % mark_step
+
+                ax.plot(
+                    x_vals, np.full_like(x_vals, level, dtype=float),
+                    color="#444444", linestyle=":", linewidth=0.9,
+                    marker=m_info["marker"],
+                    markersize=6.0 if m_info["marker"] == "*" else 4.8,
+                    markevery=(start_offset, mark_step), alpha=0.85,
+                    label=m_info["label"], zorder=2,
+                )
+                plotted_any = True
+
+            if not plotted_any:
+                plt.close(fig)
+                return
+
+            ax.set_xlim(0, x_max)
+            if ylim is not None:
+                ax.set_ylim(ylim[0], ylim[1])
+            ax.set_xlabel("Individual")
+            ax.set_ylabel(f"Best Abs. Diff. to IID {target_iid}")
+            ax.set_title(title_str)
+            ax.grid(True, linestyle=":", alpha=0.45)
+            ax.legend(loc="best", frameon=True, ncol=2)
+
+            plt.tight_layout()
+            plt.savefig(out_file, bbox_inches="tight")
+            plt.close(fig)
+
+        if mode == "pooled":
+            pooled_dir = os.path.join(base_out_dir, "pooled")
+            os.makedirs(pooled_dir, exist_ok=True)
+            for feat in feature_list:
+                config_curves = {cfg: [] for cfg in es_configs}
+                iid_dists = {iid: [] for iid in ref_iids}
+                max_ind = 0
+
+                for dim in target_dims:
+                    for fid in target_fids:
+                        t_series = feat_maps.get((dim, fid, target_iid))
+                        if t_series is None or feat not in t_series.index:
+                            continue
+                        t_val = self._to_float_or_nan(t_series[feat])
+                        if not np.isfinite(t_val):
+                            continue
+
+                        for iid in ref_iids:
+                            r_series = feat_maps.get((dim, fid, iid))
+                            if r_series is not None and feat in r_series.index:
+                                r_val = self._to_float_or_nan(r_series[feat])
+                                if np.isfinite(r_val):
+                                    iid_dists[iid].append(abs(t_val - r_val))
+
+                        for cfg in es_configs:
+                            matching_keys = [
+                                k for k in latest_exps
+                                if k[0] == dim and k[1] == fid and k[2] == cfg
+                            ]
+                            for k in sorted(matching_keys, key=lambda x: x[3]):
+                                c_arr = load_seed_feature_curve(latest_exps[k][1], feat, t_val, budget)
+                                if c_arr is not None and not np.all(np.isnan(c_arr)):
+                                    config_curves[cfg].append(c_arr)
+                                    max_ind = max(max_ind, len(c_arr) - 1)
+
+                iid_levels = {
+                    iid: float(np.mean(dists)) for iid, dists in iid_dists.items() if dists
+                }
+                safe_feat = re.sub(r"[^A-Za-z0-9._-]+", "_", feat)
+                out_file = os.path.join(pooled_dir, f"feature_conv_{safe_feat}.png")
+                render_feature_fig(
+                    feat,
+                    f"{feat} (Pooled) — Budget ≤ {budget}",
+                    out_file,
+                    config_curves,
+                    iid_levels,
+                    max_ind,
+                )
+        else:
+            for dim in target_dims:
+                for fid in target_fids:
+                    t_series = feat_maps.get((dim, fid, target_iid))
+                    if t_series is None:
+                        continue
+                    pair_dir = os.path.join(base_out_dir, f"dim{dim}_fid{fid}")
+                    os.makedirs(pair_dir, exist_ok=True)
+
+                    for feat in feature_list:
+                        if feat not in t_series.index:
+                            continue
+                        t_val = self._to_float_or_nan(t_series[feat])
+                        if not np.isfinite(t_val):
+                            continue
+
+                        config_curves = {}
+                        max_ind = 0
+                        for cfg in es_configs:
+                            matching_keys = [
+                                k for k in latest_exps
+                                if k[0] == dim and k[1] == fid and k[2] == cfg
+                            ]
+                            seed_arrays = []
+                            for k in sorted(matching_keys, key=lambda x: x[3]):
+                                c_arr = load_seed_feature_curve(latest_exps[k][1], feat, t_val, budget)
+                                if c_arr is not None and not np.all(np.isnan(c_arr)):
+                                    seed_arrays.append(c_arr)
+                                    max_ind = max(max_ind, len(c_arr) - 1)
+                            if seed_arrays:
+                                config_curves[cfg] = seed_arrays
+
+                        iid_levels = {}
+                        for iid in ref_iids:
+                            r_series = feat_maps.get((dim, fid, iid))
+                            if r_series is not None and feat in r_series.index:
+                                r_val = self._to_float_or_nan(r_series[feat])
+                                if np.isfinite(r_val):
+                                    iid_levels[iid] = abs(t_val - r_val)
+
+                        safe_feat = re.sub(r"[^A-Za-z0-9._-]+", "_", feat)
+                        out_file = os.path.join(pair_dir, f"feature_conv_{safe_feat}.png")
+                        render_feature_fig(
+                            feat,
+                            f"{feat} — FID {fid}, Dim {dim} (Budget ≤ {budget})",
+                            out_file,
+                            config_curves,
+                            iid_levels,
+                            max_ind,
+                        )
+
 
 if __name__ == "__main__":
     log_dir = "../data_and_results/LLaMEA_results"
@@ -2298,35 +2811,33 @@ if __name__ == "__main__":
     log = analyzer.log
     df = analyzer.experiments_data
 
-    # analyzer.run(
-    #     progress_plots=False,
-    #     pca_plots=False,
-    #     diversity_plots=False,
-    #     get_proxy_standings=False,
-    #     compute_aocc=False,
-    #     plot_aocc=True,
-    #     compare_aocc=False,
-    #     kendall_fitness_scatter=False
-    # )
+    analyzer.plot_manhattan_reference_evolution(
+        bbob_dir="../Folder_point_new/BBOB",
+        logs_dir="../logs_neocortex_current",
+        fids=[1, 6, 10, 15, 20],
+        dims=[5, 10, 20],
+        budget=100,
+        ylim=(0, 5),
+    )
 
-    # analyzer.compute_A12(algo_results, 'A12_values')
-    # metric_ = 'A12_RMSE'
-    # analyzer.scatter_fitness_metric('A12_values', 'scatterplot_fitness', metric=metric_, use_normalized=True)
+    # 1. 11 pooled per-feature plots (across all selected fids and dims)
+    analyzer.plot_per_feature_distance_evolution(
+        bbob_dir="../Folder_point_new/BBOB",
+        logs_dir="../logs_neocortex_current",
+        mode="pooled",
+        fids=[1, 6, 10, 15, 20],
+        dims=[5, 10, 20],
+        budget=100,
+        ylim=(0, 1.05),
+    )
 
-    # analyzer.compute_AOCC_RMSE(aocc_path, 'AOCC_pairwise_diffs')
-    # analyzer.compute_A12_aocc(path_aocc_results='aocc_results.csv', save_path='results')
-    # metric_ = 'A12_RMSE'
-    # analyzer.scatter_fitness_metric(path_results='A12_values', save_path='scatterplot_fitness_norm_cuts', metric=metric_, use_normalized=True)
-
-    # analyzer.pca_proxy_standings(save_folder_name)
-
-    for dim in [5, 10, 20]:
-        analyzer.minmax_normalize_bbob_ela(bbob_filepath=f'../output_ela/ela_features_bbob_sobol_dim{dim}.csv',
-                                           output_filepath=f'../output_ela/ela_features_bbob_MINMAX_sobol_dim{dim}.csv')
-        filter_fids = [1, 6, 10, 15, 20]
-        # analyzer.plot_bbob_pca(filter_fids=filter_fids)
-
-        analyzer.export_bbob_target_ela(
-            bbob_filepath=f"../output_ela/ela_features_bbob_MINMAX_sobol_dim{dim}.csv",
-            dim=dim
-        )
+    # 2. 11 per-feature plots per (fid, dim) pair (no pooling across fid/dim)
+    analyzer.plot_per_feature_distance_evolution(
+        bbob_dir="../Folder_point_new/BBOB",
+        logs_dir="../logs_neocortex_current",
+        mode="per_pair",
+        fids=[1, 6, 10, 15, 20],
+        dims=[5, 10, 20],
+        budget=100,
+        ylim=(0, 1.05),
+    )
