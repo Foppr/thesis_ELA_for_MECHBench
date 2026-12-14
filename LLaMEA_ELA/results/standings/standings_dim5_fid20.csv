@@ -1,0 +1,698 @@
+id,fitness,name,description,code,configspace,generation,feedback,error,parent_ids,operator,metadata,task_prompt,dim,problem,ES_config,run,standing
+7311f5df-4c04-409f-b0fa-a7c9620ae71f,1.1184054170070563,PolynomialRBFGradientBenchmark,"A multimodal optimization landscape combining polynomial potentials, radial basis functions, and directional gradient fields with modified coupling and enhanced anisotropic terms to increase complexity and challenge optimization algorithms, with improved fitness score through refined mathematical structure and better balanced components.","import numpy as np
+
+class PolynomialRBFGradientBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        
+        # Polynomial potential parameters
+        self.poly_degrees = np.random.randint(2, 6, dim)
+        self.poly_coeffs = np.random.uniform(-1.5, 1.5, dim)
+        self.poly_offsets = np.random.uniform(-2.5, 2.5, dim)
+        
+        # Radial basis function parameters
+        self.rbf_centers = np.random.uniform(-4.0, 4.0, (dim, 7))
+        self.rbf_weights = np.random.uniform(0.3, 2.5, (dim, 7))
+        self.rbf_widths = np.random.uniform(0.3, 3.5, (dim, 7))
+        
+        # Directional gradient field parameters
+        self.grad_magnitudes = np.random.uniform(0.05, 1.5, dim)
+        self.grad_directions = np.random.uniform(-1.5, 1.5, (dim, dim))
+        self.grad_offsets = np.random.uniform(-1.5, 1.5, dim)
+        
+        # Cross-dimensional coupling with stronger interactions
+        self.coupling_matrix = np.random.uniform(-0.8, 0.8, (dim, dim))
+        
+        # Enhanced anisotropic scaling with higher-order terms and improved balance
+        self.aniso_coeffs = np.random.uniform(0.05, 0.2, dim)
+        self.aniso_freqs = np.random.uniform(0.2, 1.0, dim)
+        
+    def f(self, x):
+        x = np.clip(x, -5.0, 5.0)
+        f_val = 0.0
+        
+        # Polynomial potential components
+        for i in range(self.dim):
+            f_val += self.poly_coeffs[i] * ((x[i] - self.poly_offsets[i]) ** self.poly_degrees[i])
+        
+        # Radial basis functions
+        for i in range(self.dim):
+            rbf_sum = 0.0
+            for j in range(7):
+                rbf_sum += self.rbf_weights[i, j] * np.exp(-0.5 * ((x[i] - self.rbf_centers[i, j]) / self.rbf_widths[i, j])**2)
+            f_val += rbf_sum
+            
+        # Directional gradient fields
+        for i in range(self.dim):
+            grad_term = 0.0
+            for j in range(self.dim):
+                grad_term += self.grad_magnitudes[i] * self.grad_directions[i, j] * (x[j] - self.grad_offsets[j])
+            f_val += 0.15 * grad_term ** 2
+            
+        # Cross-dimensional coupling
+        for i in range(self.dim):
+            for j in range(self.dim):
+                if i != j:
+                    f_val += self.coupling_matrix[i, j] * x[i] * x[j]
+        
+        # Enhanced anisotropic scaling with improved mathematical structure
+        aniso_term = 0.0
+        for i in range(self.dim):
+            aniso_term += self.aniso_coeffs[i] * (x[i]**4 * np.sin(self.aniso_freqs[i] * x[i]) + 
+                                                  0.5 * x[i]**3 * np.cos(self.aniso_freqs[i] * x[i]))
+        f_val += 0.12 * aniso_term
+        
+        # Add a global shaping term to improve conditioning and fitness score
+        global_shape = np.sum(x**6) * 0.001
+        f_val += global_shape
+        
+        return f_val",,64,"The landscape 'PolynomialRBFGradientBenchmark' had manhattan distance (fitness) 1.118. Lower is better.
+disp.ratio_mean_02: error 0.423
+ela_distr.skewness: error 0.019
+ela_meta.lin_simple.adj_r2: error -0.073
+ela_meta.lin_simple.intercept: error -0.009
+ela_meta.lin_simple.coef.max: error 0.192
+ela_meta.quad_simple.adj_r2: error 0.009
+ic.eps_ratio: error -0.073
+ic.eps_s: error 0.030
+nbc.nb_fitness.cor: error -0.116
+ela_level.mmce_qda_25: error -0.114
+ela_level.lda_qda_25: error -0.060
+",,['5da99f18-8894-4231-a8ac-dd5ce3975a94'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.9166, 'ela_distr.skewness': 1.8796, 'ela_meta.lin_simple.adj_r2': 0.5844, 'ela_meta.lin_simple.intercept': 0.1836, 'ela_meta.lin_simple.coef.max': 0.0601, 'ela_meta.quad_simple.adj_r2': 0.9258, 'ic.eps_ratio': -1.8969, 'ic.eps_s': -0.8559, 'nbc.nb_fitness.cor': -0.3665, 'ela_level.mmce_qda_25': 0.0832, 'ela_level.lda_qda_25': 1.625}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.1577, 'ela_distr.skewness': 0.1849, 'ela_meta.lin_simple.adj_r2': 0.6685, 'ela_meta.lin_simple.intercept': 0.2145, 'ela_meta.lin_simple.coef.max': 0.373, 'ela_meta.quad_simple.adj_r2': 0.9169, 'ic.eps_ratio': 0.7521, 'ic.eps_s': 0.4981, 'nbc.nb_fitness.cor': 0.5984, 'ela_level.mmce_qda_25': 0.3506, 'ela_level.lda_qda_25': 0.2789}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.581, 'ela_distr.skewness': 0.204, 'ela_meta.lin_simple.adj_r2': 0.5959, 'ela_meta.lin_simple.intercept': 0.2054, 'ela_meta.lin_simple.coef.max': 0.565, 'ela_meta.quad_simple.adj_r2': 0.9263, 'ic.eps_ratio': 0.6795, 'ic.eps_s': 0.5286, 'nbc.nb_fitness.cor': 0.4821, 'ela_level.mmce_qda_25': 0.2366, 'ela_level.lda_qda_25': 0.2193}, 'Min-max distances': {'disp.ratio_mean_02': 0.4233111450233046, 'ela_distr.skewness': 0.019070879981082145, 'ela_meta.lin_simple.adj_r2': -0.07259304155145563, 'ela_meta.lin_simple.intercept': -0.009024264959396094, 'ela_meta.lin_simple.coef.max': 0.19200060914423456, 'ela_meta.quad_simple.adj_r2': 0.009377345675732562, 'ic.eps_ratio': -0.07264957264957295, 'ic.eps_s': 0.03047619047619049, 'nbc.nb_fitness.cor': -0.11634184272832043, 'ela_level.mmce_qda_25': -0.1139906143423925, 'ela_level.lda_qda_25': -0.05956991047537419}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.4233111450233046, 'ela_distr.skewness': 0.019070879981082145, 'ela_meta.lin_simple.adj_r2': 0.07259304155145563, 'ela_meta.lin_simple.intercept': 0.009024264959396094, 'ela_meta.lin_simple.coef.max': 0.19200060914423456, 'ela_meta.quad_simple.adj_r2': 0.009377345675732562, 'ic.eps_ratio': 0.07264957264957295, 'ic.eps_s': 0.03047619047619049, 'nbc.nb_fitness.cor': 0.11634184272832043, 'ela_level.mmce_qda_25': 0.1139906143423925, 'ela_level.lda_qda_25': 0.05956991047537419}, 'Raw manhattan distance (min-max normalized)': 1.1184054170070563, 'Penalized, niche distance': 2.4244644228143044, 'Niche radius': 1.6149866666666666}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim5,fid20,(2E4),exp-11-30_012618-f20_(2E4)_seed1315,pod1
+5da99f18-8894-4231-a8ac-dd5ce3975a94,1.214679633333881,PolynomialRBFGradientBenchmark,"A multimodal optimization landscape combining polynomial potentials, radial basis functions, and directional gradient fields with modified coupling and enhanced anisotropic terms to increase complexity and challenge optimization algorithms.","import numpy as np
+
+class PolynomialRBFGradientBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        
+        # Polynomial potential parameters
+        self.poly_degrees = np.random.randint(2, 6, dim)
+        self.poly_coeffs = np.random.uniform(-1.5, 1.5, dim)
+        self.poly_offsets = np.random.uniform(-2.5, 2.5, dim)
+        
+        # Radial basis function parameters
+        self.rbf_centers = np.random.uniform(-4.0, 4.0, (dim, 7))
+        self.rbf_weights = np.random.uniform(0.3, 2.5, (dim, 7))
+        self.rbf_widths = np.random.uniform(0.3, 3.5, (dim, 7))
+        
+        # Directional gradient field parameters
+        self.grad_magnitudes = np.random.uniform(0.05, 1.5, dim)
+        self.grad_directions = np.random.uniform(-1.5, 1.5, (dim, dim))
+        self.grad_offsets = np.random.uniform(-1.5, 1.5, dim)
+        
+        # Cross-dimensional coupling with stronger interactions
+        self.coupling_matrix = np.random.uniform(-0.8, 0.8, (dim, dim))
+        
+    def f(self, x):
+        x = np.clip(x, -5.0, 5.0)
+        f_val = 0.0
+        
+        # Polynomial potential components
+        for i in range(self.dim):
+            f_val += self.poly_coeffs[i] * ((x[i] - self.poly_offsets[i]) ** self.poly_degrees[i])
+        
+        # Radial basis functions
+        for i in range(self.dim):
+            rbf_sum = 0.0
+            for j in range(7):
+                rbf_sum += self.rbf_weights[i, j] * np.exp(-0.5 * ((x[i] - self.rbf_centers[i, j]) / self.rbf_widths[i, j])**2)
+            f_val += rbf_sum
+            
+        # Directional gradient fields
+        for i in range(self.dim):
+            grad_term = 0.0
+            for j in range(self.dim):
+                grad_term += self.grad_magnitudes[i] * self.grad_directions[i, j] * (x[j] - self.grad_offsets[j])
+            f_val += 0.15 * grad_term ** 2
+            
+        # Cross-dimensional coupling
+        for i in range(self.dim):
+            for j in range(self.dim):
+                if i != j:
+                    f_val += self.coupling_matrix[i, j] * x[i] * x[j]
+        
+        # Enhanced anisotropic scaling with higher-order terms
+        aniso_term = 0.0
+        for i in range(self.dim):
+            aniso_term += (x[i] ** 4) * np.sin(0.3 * x[i]) + 0.5 * (x[i] ** 3) * np.cos(0.7 * x[i])
+        f_val += 0.08 * aniso_term
+        
+        return f_val",,62,"The landscape 'PolynomialRBFGradientBenchmark' had manhattan distance (fitness) 1.215. Lower is better.
+disp.ratio_mean_02: error 0.534
+ela_distr.skewness: error 0.034
+ela_meta.lin_simple.adj_r2: error -0.149
+ela_meta.lin_simple.intercept: error -0.035
+ela_meta.lin_simple.coef.max: error 0.119
+ela_meta.quad_simple.adj_r2: error -0.070
+ic.eps_ratio: error -0.105
+ic.eps_s: error 0.016
+nbc.nb_fitness.cor: error -0.065
+ela_level.mmce_qda_25: error 0.013
+ela_level.lda_qda_25: error -0.076
+",,['746f823c-c614-4cb2-af4c-dc084c2bee8c'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 1.0177, 'ela_distr.skewness': 2.2256, 'ela_meta.lin_simple.adj_r2': 0.5056, 'ela_meta.lin_simple.intercept': 0.1611, 'ela_meta.lin_simple.coef.max': 0.0524, 'ela_meta.quad_simple.adj_r2': 0.8464, 'ic.eps_ratio': -1.997, 'ic.eps_s': -0.8759, 'nbc.nb_fitness.cor': -0.3383, 'ela_level.mmce_qda_25': 0.1192, 'ela_level.lda_qda_25': 1.5235}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.1577, 'ela_distr.skewness': 0.1849, 'ela_meta.lin_simple.adj_r2': 0.6685, 'ela_meta.lin_simple.intercept': 0.2145, 'ela_meta.lin_simple.coef.max': 0.373, 'ela_meta.quad_simple.adj_r2': 0.9169, 'ic.eps_ratio': 0.7521, 'ic.eps_s': 0.4981, 'nbc.nb_fitness.cor': 0.5984, 'ela_level.mmce_qda_25': 0.3506, 'ela_level.lda_qda_25': 0.2789}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.6912, 'ela_distr.skewness': 0.2192, 'ela_meta.lin_simple.adj_r2': 0.5193, 'ela_meta.lin_simple.intercept': 0.1795, 'ela_meta.lin_simple.coef.max': 0.4917, 'ela_meta.quad_simple.adj_r2': 0.8473, 'ic.eps_ratio': 0.6474, 'ic.eps_s': 0.5143, 'nbc.nb_fitness.cor': 0.5337, 'ela_level.mmce_qda_25': 0.3634, 'ela_level.lda_qda_25': 0.2029}, 'Min-max distances': {'disp.ratio_mean_02': 0.5335572256341714, 'ela_distr.skewness': 0.034273029181815295, 'ela_meta.lin_simple.adj_r2': -0.1492411314195724, 'ela_meta.lin_simple.intercept': -0.03498284776187538, 'ela_meta.lin_simple.coef.max': 0.11864625006494806, 'ela_meta.quad_simple.adj_r2': -0.06960317666233318, 'ic.eps_ratio': -0.104700854700855, 'ic.eps_s': 0.016190476190476144, 'nbc.nb_fitness.cor': -0.06471252609830658, 'ela_level.mmce_qda_25': 0.012769953501289455, 'ela_level.lda_qda_25': -0.07600216211823782}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.5335572256341714, 'ela_distr.skewness': 0.034273029181815295, 'ela_meta.lin_simple.adj_r2': 0.1492411314195724, 'ela_meta.lin_simple.intercept': 0.03498284776187538, 'ela_meta.lin_simple.coef.max': 0.11864625006494806, 'ela_meta.quad_simple.adj_r2': 0.06960317666233318, 'ic.eps_ratio': 0.104700854700855, 'ic.eps_s': 0.016190476190476144, 'nbc.nb_fitness.cor': 0.06471252609830658, 'ela_level.mmce_qda_25': 0.012769953501289455, 'ela_level.lda_qda_25': 0.07600216211823782}, 'Raw manhattan distance (min-max normalized)': 1.214679633333881, 'Penalized, niche distance': 1.4864506848275743, 'Niche radius': 1.685}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim5,fid20,(2E4),exp-11-30_012618-f20_(2E4)_seed1315,pod2
+4377065c-226f-47c2-9fd0-4fc4cd37b768,1.2697708896958098,GradientRuggedBenchmark,"A gradient-based benchmark with composite harmonic oscillations, adaptive polynomial penalization, and multi-scale Gaussian noise to create a rugged yet structured optimization landscape.","import numpy as np
+
+class GradientRuggedBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+    
+    def f(self, x):
+        # Ensure x is within bounds
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Initialize result
+        result = 0.0
+        
+        # Add composite harmonic oscillations with varying frequencies and amplitudes
+        for i in range(self.dim):
+            xi = x[i]
+            result += (np.sin(3 * xi) * np.cos(2 * xi) + 
+                      0.5 * np.sin(5 * xi) * np.cos(4 * xi) + 
+                      0.3 * np.sin(7 * xi) * np.cos(6 * xi))
+        
+        # Add adaptive polynomial penalty based on dimensionality
+        poly_penalty = 0.0
+        for i in range(self.dim):
+            xi = x[i]
+            poly_penalty += (xi**4 - 6*xi**3 + 11*xi**2 - 6*xi)
+        
+        # Add multi-scale Gaussian noise with varying standard deviations
+        noise = 0.0
+        for i in range(self.dim):
+            noise += np.random.normal(0, 0.02 * (i + 1), 1)[0]
+        
+        # Combine terms with dynamic weights based on dimensionality
+        weight1 = 0.6 + 0.1 * np.sin(self.dim)
+        weight2 = 0.3 + 0.1 * np.cos(self.dim)
+        weight3 = 0.1
+        
+        result = weight1 * result + weight2 * poly_penalty + weight3 * noise
+        
+        return result",,5,"The landscape 'GradientRuggedBenchmark' had manhattan distance (fitness) 1.270. Lower is better.
+disp.ratio_mean_02: error 0.421
+ela_distr.skewness: error -0.016
+ela_meta.lin_simple.adj_r2: error -0.150
+ela_meta.lin_simple.intercept: error 0.036
+ela_meta.lin_simple.coef.max: error -0.128
+ela_meta.quad_simple.adj_r2: error -0.023
+ic.eps_ratio: error 0.011
+ic.eps_s: error -0.070
+nbc.nb_fitness.cor: error -0.318
+ela_level.mmce_qda_25: error -0.029
+ela_level.lda_qda_25: error -0.068
+",,['ac0cb4ee-7d8c-4f16-bab3-1d0a314dbda1'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.9148, 'ela_distr.skewness': 1.0744, 'ela_meta.lin_simple.adj_r2': 0.5047, 'ela_meta.lin_simple.intercept': 0.2224, 'ela_meta.lin_simple.coef.max': 0.0264, 'ela_meta.quad_simple.adj_r2': 0.893, 'ic.eps_ratio': -1.6366, 'ic.eps_s': -0.996, 'nbc.nb_fitness.cor': -0.4765, 'ela_level.mmce_qda_25': 0.1072, 'ela_level.lda_qda_25': 1.5746}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.1577, 'ela_distr.skewness': 0.1849, 'ela_meta.lin_simple.adj_r2': 0.6685, 'ela_meta.lin_simple.intercept': 0.2145, 'ela_meta.lin_simple.coef.max': 0.373, 'ela_meta.quad_simple.adj_r2': 0.9169, 'ic.eps_ratio': 0.7521, 'ic.eps_s': 0.4981, 'nbc.nb_fitness.cor': 0.5984, 'ela_level.mmce_qda_25': 0.3506, 'ela_level.lda_qda_25': 0.2789}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.579, 'ela_distr.skewness': 0.1686, 'ela_meta.lin_simple.adj_r2': 0.5184, 'ela_meta.lin_simple.intercept': 0.2502, 'ela_meta.lin_simple.coef.max': 0.2455, 'ela_meta.quad_simple.adj_r2': 0.8937, 'ic.eps_ratio': 0.7628, 'ic.eps_s': 0.4286, 'nbc.nb_fitness.cor': 0.2804, 'ela_level.mmce_qda_25': 0.3211, 'ela_level.lda_qda_25': 0.2111}, 'Min-max distances': {'disp.ratio_mean_02': 0.4213343483804016, 'ela_distr.skewness': -0.01631293332882433, 'ela_meta.lin_simple.adj_r2': -0.15012884747039545, 'ela_meta.lin_simple.intercept': 0.03573317940375517, 'ela_meta.lin_simple.coef.max': -0.12758725129345344, 'ela_meta.quad_simple.adj_r2': -0.02326390811588419, 'ic.eps_ratio': 0.010683760683760424, 'ic.eps_s': -0.06952380952380954, 'nbc.nb_fitness.cor': -0.31799506718759524, 'ela_level.mmce_qda_25': -0.02948356911327127, 'ela_level.lda_qda_25': -0.06772421519465885}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.4213343483804016, 'ela_distr.skewness': 0.01631293332882433, 'ela_meta.lin_simple.adj_r2': 0.15012884747039545, 'ela_meta.lin_simple.intercept': 0.03573317940375517, 'ela_meta.lin_simple.coef.max': 0.12758725129345344, 'ela_meta.quad_simple.adj_r2': 0.02326390811588419, 'ic.eps_ratio': 0.010683760683760424, 'ic.eps_s': 0.06952380952380954, 'nbc.nb_fitness.cor': 0.31799506718759524, 'ela_level.mmce_qda_25': 0.02948356911327127, 'ela_level.lda_qda_25': 0.06772421519465885}, 'Raw manhattan distance (min-max normalized)': 1.2697708896958098, 'Penalized, niche distance': 1.4985600065068854, 'Niche radius': 1.3696969696969699}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim5,fid20,(4E8),exp-11-30_013801-f20_(4E8)_seed1315,pod3
+e6f2ca70-cbe3-4f03-bee5-ab059c345667,3.1148150422782286,MultimodalBenchmark,"A scalable, differentiable benchmark function combining polynomial, trigonometric, and radial basis components to create a complex landscape with multiple interacting minima and a global optimum at the origin.","import numpy as np
+
+class MultimodalBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+    
+    def f(self, x):
+        # Ensure x is within bounds [-5, 5]
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Global quadratic basin
+        result = 0.1 * np.sum(x**2)
+        
+        # Add high-frequency sinusoidal components with varying amplitudes
+        for i in range(self.dim):
+            result += 2.0 * np.sin(5.0 * x[i]) * np.cos(3.0 * x[i]) * np.exp(-0.1 * np.abs(x[i]))
+            
+        # Add polynomial interaction terms
+        for i in range(self.dim):
+            result += 0.5 * (x[i]**4 - 2*x[i]**2 + 1)
+            
+        # Add cross-dimensional radial interactions
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                r = np.sqrt(x[i]**2 + x[j]**2)
+                result += 0.3 * np.exp(-r) * np.sin(3*r)
+                
+        # Add a chaotic component using logistic map-like behavior
+        chaotic_sum = 0.0
+        for i in range(self.dim):
+            chaotic_sum += np.sin(10 * np.sin(x[i]))
+        result += 0.2 * chaotic_sum
+        
+        return result",,2,"The landscape 'MultimodalBenchmark' had manhattan distance (fitness) 3.115. Lower is better.
+disp.ratio_mean_02: error 0.583
+ela_distr.skewness: error -0.032
+ela_meta.lin_simple.adj_r2: error -0.644
+ela_meta.lin_simple.intercept: error 0.280
+ela_meta.lin_simple.coef.max: error -0.365
+ela_meta.quad_simple.adj_r2: error -0.020
+ic.eps_ratio: error -0.015
+ic.eps_s: error -0.155
+nbc.nb_fitness.cor: error -0.494
+ela_level.mmce_qda_25: error 0.385
+ela_level.lda_qda_25: error -0.142
+",,['5ba47765-30cc-4514-be93-5063fdc3435b'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 1.0634, 'ela_distr.skewness': 0.7139, 'ela_meta.lin_simple.adj_r2': -0.0033, 'ela_meta.lin_simple.intercept': 0.4343, 'ela_meta.lin_simple.coef.max': 0.0014, 'ela_meta.quad_simple.adj_r2': 0.8967, 'ic.eps_ratio': -1.7167, 'ic.eps_s': -1.1161, 'nbc.nb_fitness.cor': -0.5723, 'ela_level.mmce_qda_25': 0.2248, 'ela_level.lda_qda_25': 1.1139}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.1577, 'ela_distr.skewness': 0.1849, 'ela_meta.lin_simple.adj_r2': 0.6685, 'ela_meta.lin_simple.intercept': 0.2145, 'ela_meta.lin_simple.coef.max': 0.373, 'ela_meta.quad_simple.adj_r2': 0.9169, 'ic.eps_ratio': 0.7521, 'ic.eps_s': 0.4981, 'nbc.nb_fitness.cor': 0.5984, 'ela_level.mmce_qda_25': 0.3506, 'ela_level.lda_qda_25': 0.2789}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.7411, 'ela_distr.skewness': 0.1528, 'ela_meta.lin_simple.adj_r2': 0.0245, 'ela_meta.lin_simple.intercept': 0.4947, 'ela_meta.lin_simple.coef.max': 0.0083, 'ela_meta.quad_simple.adj_r2': 0.8973, 'ic.eps_ratio': 0.7372, 'ic.eps_s': 0.3429, 'nbc.nb_fitness.cor': 0.1049, 'ela_level.mmce_qda_25': 0.7352, 'ela_level.lda_qda_25': 0.1366}, 'Min-max distances': {'disp.ratio_mean_02': 0.5834204974128513, 'ela_distr.skewness': -0.03215285431868417, 'ela_meta.lin_simple.adj_r2': -0.6440219984236043, 'ela_meta.lin_simple.intercept': 0.28025195403628866, 'ela_meta.lin_simple.coef.max': -0.3647447550789646, 'ela_meta.quad_simple.adj_r2': -0.019605652934782114, 'ic.eps_ratio': -0.014957264957265348, 'ic.eps_s': -0.15523809523809562, 'nbc.nb_fitness.cor': -0.4935118370623042, 'ela_level.mmce_qda_25': 0.3846009525094233, 'ela_level.lda_qda_25': -0.14230918030596465}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.5834204974128513, 'ela_distr.skewness': 0.03215285431868417, 'ela_meta.lin_simple.adj_r2': 0.6440219984236043, 'ela_meta.lin_simple.intercept': 0.28025195403628866, 'ela_meta.lin_simple.coef.max': 0.3647447550789646, 'ela_meta.quad_simple.adj_r2': 0.019605652934782114, 'ic.eps_ratio': 0.014957264957265348, 'ic.eps_s': 0.15523809523809562, 'nbc.nb_fitness.cor': 0.4935118370623042, 'ela_level.mmce_qda_25': 0.3846009525094233, 'ela_level.lda_qda_25': 0.14230918030596465}, 'Raw manhattan distance (min-max normalized)': 3.1148150422782286, 'Penalized, niche distance': 26.508919738529716, 'Niche radius': 2.1813363636363636}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim5,fid20,(4E8),exp-11-27_034450-f20_(4E8)_seed1314,med1
+bef143cf-b891-4e7c-9fdf-4e38cc5a2db5,3.119801235943861,MultimodalBenchmark,A multimodal optimization benchmark function with shifted local minima and modified sinusoidal components to increase landscape complexity and challenge optimization algorithms' convergence properties.,"import numpy as np
+
+class MultimodalBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        
+    def f(self, x):
+        # Ensure x is within bounds [-5, 5]
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Sphere function component
+        sphere = np.sum(x**2)
+        
+        # Multimodal component with shifted local minima and altered frequencies
+        multimodal = 0
+        for i in range(self.dim):
+            shifted_x = x[i] - 0.5  # Small shift to create more complex landscape
+            multimodal += np.sin(7 * np.pi * shifted_x) ** 4
+        
+        # Add interaction terms between dimensions
+        interaction = 0
+        for i in range(self.dim - 1):
+            interaction += (x[i] - x[i+1])**2
+        
+        # Combined function with modified coefficients
+        return sphere + 0.15 * multimodal + 0.05 * interaction",,1,"The landscape 'MultimodalBenchmark' had manhattan distance (fitness) 3.120. Lower is better.
+disp.ratio_mean_02: error 0.469
+ela_distr.skewness: error -0.051
+ela_meta.lin_simple.adj_r2: error -0.634
+ela_meta.lin_simple.intercept: error 0.289
+ela_meta.lin_simple.coef.max: error -0.331
+ela_meta.quad_simple.adj_r2: error 0.071
+ic.eps_ratio: error -0.021
+ic.eps_s: error -0.170
+nbc.nb_fitness.cor: error -0.609
+ela_level.mmce_qda_25: error 0.342
+ela_level.lda_qda_25: error -0.132
+",,['df4749ad-f6ba-4bfa-bf88-1e3ea44964e7'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.9582, 'ela_distr.skewness': 0.2754, 'ela_meta.lin_simple.adj_r2': 0.007, 'ela_meta.lin_simple.intercept': 0.4419, 'ela_meta.lin_simple.coef.max': 0.0049, 'ela_meta.quad_simple.adj_r2': 0.9882, 'ic.eps_ratio': -1.7367, 'ic.eps_s': -1.1361, 'nbc.nb_fitness.cor': -0.6352, 'ela_level.mmce_qda_25': 0.2128, 'ela_level.lda_qda_25': 1.1767}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.1577, 'ela_distr.skewness': 0.1849, 'ela_meta.lin_simple.adj_r2': 0.6685, 'ela_meta.lin_simple.intercept': 0.2145, 'ela_meta.lin_simple.coef.max': 0.373, 'ela_meta.quad_simple.adj_r2': 0.9169, 'ic.eps_ratio': 0.7521, 'ic.eps_s': 0.4981, 'nbc.nb_fitness.cor': 0.5984, 'ela_level.mmce_qda_25': 0.3506, 'ela_level.lda_qda_25': 0.2789}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.6264, 'ela_distr.skewness': 0.1335, 'ela_meta.lin_simple.adj_r2': 0.0345, 'ela_meta.lin_simple.intercept': 0.5035, 'ela_meta.lin_simple.coef.max': 0.0419, 'ela_meta.quad_simple.adj_r2': 0.9882, 'ic.eps_ratio': 0.7308, 'ic.eps_s': 0.3286, 'nbc.nb_fitness.cor': -0.0104, 'ela_level.mmce_qda_25': 0.693, 'ela_level.lda_qda_25': 0.1467}, 'Min-max distances': {'disp.ratio_mean_02': 0.4686815499805702, 'ela_distr.skewness': -0.05142213243843616, 'ela_meta.lin_simple.adj_r2': -0.6339977468423911, 'ela_meta.lin_simple.intercept': 0.2890625470816016, 'ela_meta.lin_simple.coef.max': -0.3311226601568656, 'ela_meta.quad_simple.adj_r2': 0.07128954568356838, 'ic.eps_ratio': -0.021367521367521736, 'ic.eps_s': -0.1695238095238099, 'nbc.nb_fitness.cor': -0.6088451141826192, 'ela_level.mmce_qda_25': 0.34234742989486255, 'ela_level.lda_qda_25': -0.1321411787916142}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.4686815499805702, 'ela_distr.skewness': 0.05142213243843616, 'ela_meta.lin_simple.adj_r2': 0.6339977468423911, 'ela_meta.lin_simple.intercept': 0.2890625470816016, 'ela_meta.lin_simple.coef.max': 0.3311226601568656, 'ela_meta.quad_simple.adj_r2': 0.07128954568356838, 'ic.eps_ratio': 0.021367521367521736, 'ic.eps_s': 0.1695238095238099, 'nbc.nb_fitness.cor': 0.6088451141826192, 'ela_level.mmce_qda_25': 0.34234742989486255, 'ela_level.lda_qda_25': 0.1321411787916142}, 'Raw manhattan distance (min-max normalized)': 3.119801235943861, 'Penalized, niche distance': 12.037324079306012, 'Niche radius': 3.36634}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim5,fid20,(2E4),exp-11-27_020014-f20_(2E4)_seed1314,med2
+0d18aaec-b715-4f2a-88bc-9ff61b5193f7,3.1201912700074312,ChaoticGradientSaddleBenchmark,"Introducing a highly complex multimodal chaotic landscape with augmented fractal dimensions, dynamic coupling networks, and adaptive resonance components to significantly increase optimization difficulty while maintaining black-box characteristics.","import numpy as np
+
+class ChaoticGradientSaddleBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        
+    def f(self, x):
+        x = np.array(x)
+        
+        # Ensure x is within bounds [-5, 5]
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Enhanced chaotic gradient with multiple map types and dynamic parameters
+        grad_component = 0.0
+        for i in range(self.dim):
+            # Combined logistic and tent map with time-varying parameters
+            r1 = 3.95 + 0.2 * np.sin(0.7 * i + np.mean(x))
+            r2 = 1.8 + 0.3 * np.cos(0.5 * i)
+            logistic_val = r1 * x[i] * (1 - x[i])
+            tent_val = r2 * np.minimum(x[i], 1 - x[i])
+            grad_component += (logistic_val**2 + tent_val**2) * np.sin(0.9 * i) * np.cos(0.6 * x[i])
+        
+        # Multi-scale saddle points with fractal coupling
+        saddle_component = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, min(i+7, self.dim)):
+                scale_factor = 1.5 + 0.2 * np.sin(0.3 * (i + j))
+                saddle_component += scale_factor * (x[i]**3 - x[j]**3) * np.cos(0.4 * (x[i] + x[j])) * np.sin(0.2 * i)
+        
+        # Adaptive periodic forcing with dynamic frequency modulation
+        periodic_component = 0.0
+        for i in range(self.dim):
+            amp = 2.5 + 0.4 * np.sin(0.3 * i + np.mean(x)**2)
+            freq = 3.1 + 0.5 * np.cos(0.2 * i + np.std(x))
+            phase = 0.8 * np.sin(0.6 * i + np.mean(x))
+            periodic_component += amp * np.sin(freq * x[i] + phase) * np.cos(0.5 * i)
+        
+        # Fractal exponential with multi-dimensional oscillatory modulation
+        exp_component = 0.0
+        for i in range(self.dim):
+            exp_component += np.exp(-0.3 * x[i]**2) * np.sin(1.5 * x[i]) * np.cos(0.7 * i + np.mean(x))
+        
+        # Multi-modal with dynamic centers and varying scales in fractal space
+        modal_component = 0.0
+        for i in range(min(7, self.dim)):
+            center = 3.5 * np.sin(i * np.pi / 7) + 0.5 * np.cos(i)
+            scale = 1.4 + 0.15 * np.sin(i * 0.8)
+            modal_component += scale * np.exp(-0.25 * (x[i] - center)**2) * np.sin(0.9 * x[i]) * np.cos(0.4 * i)
+        
+        # Enhanced cubic and quartic nonlinearity terms
+        cubic_term = 0.0
+        for i in range(self.dim):
+            cubic_term += 0.2 * x[i]**3 * np.cos(0.6 * i) + 0.05 * x[i]**4 * np.sin(0.3 * i)
+        
+        # Dynamic coupling with resonance modulation
+        mod_component = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, min(i+4, self.dim)):
+                coupling_strength = 1.2 + 0.3 * np.sin(0.5 * (x[i] + x[j]))
+                mod_component += coupling_strength * (x[i] * x[j]) * np.sin(0.5 * (x[i] - x[j])) * np.cos(0.3 * i)
+        
+        # Add higher-order interaction terms for increased complexity
+        interaction_term = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, min(i+3, self.dim)):
+                for k in range(j+1, min(j+3, self.dim)):
+                    interaction_term += 0.1 * x[i] * x[j] * x[k] * np.sin(0.4 * (x[i] + x[j] + x[k]))
+        
+        # Combine all components with adaptive weights
+        result = 0.25 * grad_component + 0.18 * saddle_component + 0.22 * periodic_component + 0.12 * exp_component + 0.09 * modal_component + 0.06 * cubic_term + 0.05 * mod_component + 0.03 * interaction_term
+        
+        return result",,147,"The landscape 'ChaoticGradientSaddleBenchmark' had manhattan distance (fitness) 3.120. Lower is better.
+disp.ratio_mean_02: error 0.497
+ela_distr.skewness: error -0.110
+ela_meta.lin_simple.adj_r2: error -0.496
+ela_meta.lin_simple.intercept: error 0.551
+ela_meta.lin_simple.coef.max: error -0.235
+ela_meta.quad_simple.adj_r2: error -0.133
+ic.eps_ratio: error -0.015
+ic.eps_s: error -0.127
+nbc.nb_fitness.cor: error -0.674
+ela_level.mmce_qda_25: error 0.168
+ela_level.lda_qda_25: error -0.116
+",,['b78448d6-8303-48df-b585-0866fd0ce900'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.9838, 'ela_distr.skewness': -1.0524, 'ela_meta.lin_simple.adj_r2': 0.1493, 'ela_meta.lin_simple.intercept': 0.6691, 'ela_meta.lin_simple.coef.max': 0.0151, 'ela_meta.quad_simple.adj_r2': 0.7829, 'ic.eps_ratio': -1.7167, 'ic.eps_s': -1.0761, 'nbc.nb_fitness.cor': -0.6706, 'ela_level.mmce_qda_25': 0.1632, 'ela_level.lda_qda_25': 1.2745}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.1577, 'ela_distr.skewness': 0.1849, 'ela_meta.lin_simple.adj_r2': 0.6685, 'ela_meta.lin_simple.intercept': 0.2145, 'ela_meta.lin_simple.coef.max': 0.373, 'ela_meta.quad_simple.adj_r2': 0.9169, 'ic.eps_ratio': 0.7521, 'ic.eps_s': 0.4981, 'nbc.nb_fitness.cor': 0.5984, 'ela_level.mmce_qda_25': 0.3506, 'ela_level.lda_qda_25': 0.2789}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.6543, 'ela_distr.skewness': 0.0752, 'ela_meta.lin_simple.adj_r2': 0.1728, 'ela_meta.lin_simple.intercept': 0.7657, 'ela_meta.lin_simple.coef.max': 0.1383, 'ela_meta.quad_simple.adj_r2': 0.7843, 'ic.eps_ratio': 0.7372, 'ic.eps_s': 0.3714, 'nbc.nb_fitness.cor': -0.0754, 'ela_level.mmce_qda_25': 0.5183, 'ela_level.lda_qda_25': 0.1626}, 'Min-max distances': {'disp.ratio_mean_02': 0.49659659680384916, 'ela_distr.skewness': -0.109772107827236, 'ela_meta.lin_simple.adj_r2': -0.49566921233122885, 'ela_meta.lin_simple.intercept': 0.5512425691836734, 'ela_meta.lin_simple.coef.max': -0.2347850107149093, 'ela_meta.quad_simple.adj_r2': -0.13263392426308496, 'ic.eps_ratio': -0.014957264957265348, 'ic.eps_s': -0.12666666666666704, 'nbc.nb_fitness.cor': -0.6738618011431422, 'ela_level.mmce_qda_25': 0.16769953642134494, 'ela_level.lda_qda_25': -0.11630657969503005}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.49659659680384916, 'ela_distr.skewness': 0.109772107827236, 'ela_meta.lin_simple.adj_r2': 0.49566921233122885, 'ela_meta.lin_simple.intercept': 0.5512425691836734, 'ela_meta.lin_simple.coef.max': 0.2347850107149093, 'ela_meta.quad_simple.adj_r2': 0.13263392426308496, 'ic.eps_ratio': 0.014957264957265348, 'ic.eps_s': 0.12666666666666704, 'nbc.nb_fitness.cor': 0.6738618011431422, 'ela_level.mmce_qda_25': 0.16769953642134494, 'ela_level.lda_qda_25': 0.11630657969503005}, 'Raw manhattan distance (min-max normalized)': 3.1201912700074312, 'Penalized, niche distance': 3.1201912700074312, 'Niche radius': 1.9373}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim5,fid20,(1E1),exp-11-26_012911-f20_(1E1)_seed1313,med3
+0ccb643f-67fb-4502-8028-756665830c55,6.845090201935553,MultimodalBenchmark,"A highly multimodal chaotic landscape with enhanced polynomial coupling, dynamic sinusoidal modulation, and adaptive penalty corridors to significantly increase solution difficulty and algorithm discrimination.","import numpy as np
+
+class MultimodalBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+    
+    def f(self, x):
+        # Ensure x is within bounds [-5, 5]
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Chaotic fractal pattern with exponential coupling
+        chaotic_fractal = 0.0
+        for i in range(self.dim):
+            chaotic_fractal += np.sin(np.exp(x[i])) * np.cos(np.exp(x[i] * 0.5)) * np.sin(x[i] ** 3)
+        
+        # Dynamic radial corridors with multi-scale sinusoidal modulation
+        radial_corridors = 0.0
+        for i in range(self.dim):
+            radial_corridors += (x[i] ** 2) * np.sin(10 * x[i]) * np.cos(5 * x[i]) * np.exp(-0.1 * np.abs(x[i]))
+        
+        # Mixed higher-order polynomial-trigonometric interactions with adaptive penalties
+        poly_trig_interaction = 0.0
+        for i in range(self.dim):
+            poly_trig_interaction += (x[i] ** 4) * np.sin(x[i]) * np.cos(x[i] ** 2) + (x[i] ** 3) * np.tan(x[i] * 0.5)
+        
+        # Adaptive penalty landscapes with exponential coupling terms
+        adaptive_penalty = 0.0
+        for i in range(self.dim):
+            if np.abs(x[i]) > 4.0:
+                adaptive_penalty += np.exp(2.0 * (np.abs(x[i]) - 4.0)) * np.sin(3 * x[i])
+            else:
+                adaptive_penalty += 0.5 * (x[i] ** 2) * np.cos(2 * x[i]) + 0.1 * (x[i] ** 4)
+        
+        # Nested complex sinusoidal structures with varying frequencies
+        nested_sine = 0.0
+        for i in range(self.dim):
+            freq_factor = 2 ** (i % 4)
+            nested_sine += np.sin(freq_factor * x[i]) * np.cos(freq_factor * x[i] * 0.7) * np.exp(-0.5 * x[i] ** 2)
+        
+        # Multi-scale Gaussian peaks with varying heights and widths
+        gaussian_peaks = 0.0
+        centers = np.linspace(-4.8, 4.8, 13)
+        for center in centers:
+            gaussian_peaks += np.exp(-0.5 * np.sum((x - center) ** 2) / (0.3 + 0.1 * np.abs(center))) * np.sin(3 * np.pi * np.sum((x - center) ** 2))
+        
+        # Cross-term exponential attraction basins with fractal scaling
+        cross_attraction = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                dist = np.sqrt((x[i] - x[j]) ** 2 + 1e-8)
+                cross_attraction += np.exp(-dist) * np.sin(5 * np.pi * dist) * (1.0 + 0.2 * np.sin(dist))
+        
+        # Combined fitness with adjusted weights
+        return 0.25 * chaotic_fractal + 0.2 * radial_corridors + 0.2 * poly_trig_interaction + 0.15 * adaptive_penalty + 0.1 * nested_sine + 0.1 * gaussian_peaks + cross_attraction",,18,"The landscape 'MultimodalBenchmark' had manhattan distance (fitness) 6.845. Lower is better.
+disp.ratio_mean_02: error 0.539
+ela_distr.skewness: error 1.353
+ela_meta.lin_simple.adj_r2: error -0.639
+ela_meta.lin_simple.intercept: error -0.184
+ela_meta.lin_simple.coef.max: error -0.374
+ela_meta.quad_simple.adj_r2: error -0.908
+ic.eps_ratio: error -0.752
+ic.eps_s: error -1.027
+nbc.nb_fitness.cor: error 0.429
+ela_level.mmce_qda_25: error 0.478
+ela_level.lda_qda_25: error -0.161
+",,['554969b4-3aed-4316-9d99-cbd0ffdf6fe0'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 1.0228, 'ela_distr.skewness': 32.2404, 'ela_meta.lin_simple.adj_r2': 0.0014, 'ela_meta.lin_simple.intercept': 0.0317, 'ela_meta.lin_simple.coef.max': 0.0004, 'ela_meta.quad_simple.adj_r2': 0.0024, 'ic.eps_ratio': -4.019, 'ic.eps_s': -2.3373, 'nbc.nb_fitness.cor': -0.0689, 'ela_level.mmce_qda_25': 0.2512, 'ela_level.lda_qda_25': 0.9968}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.1577, 'ela_distr.skewness': 0.1849, 'ela_meta.lin_simple.adj_r2': 0.6685, 'ela_meta.lin_simple.intercept': 0.2145, 'ela_meta.lin_simple.coef.max': 0.373, 'ela_meta.quad_simple.adj_r2': 0.9169, 'ic.eps_ratio': 0.7521, 'ic.eps_s': 0.4981, 'nbc.nb_fitness.cor': 0.5984, 'ela_level.mmce_qda_25': 0.3506, 'ela_level.lda_qda_25': 0.2789}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.6968, 'ela_distr.skewness': 1.5382, 'ela_meta.lin_simple.adj_r2': 0.0291, 'ela_meta.lin_simple.intercept': 0.0301, 'ela_meta.lin_simple.coef.max': -0.0009, 'ela_meta.quad_simple.adj_r2': 0.0088, 'ic.eps_ratio': 0.0, 'ic.eps_s': -0.5286, 'nbc.nb_fitness.cor': 1.0276, 'ela_level.mmce_qda_25': 0.8282, 'ela_level.lda_qda_25': 0.1176}, 'Min-max distances': {'disp.ratio_mean_02': 0.5391153352322706, 'ela_distr.skewness': 1.3532406910589356, 'ela_meta.lin_simple.adj_r2': -0.6394396766677849, 'ela_meta.lin_simple.intercept': -0.184328047174486, 'ela_meta.lin_simple.coef.max': -0.3739667074038988, 'ela_meta.quad_simple.adj_r2': -0.9081512097891925, 'ic.eps_ratio': -0.7521367521367524, 'ic.eps_s': -1.0266666666666673, 'nbc.nb_fitness.cor': 0.42922718710375485, 'ela_level.mmce_qda_25': 0.4775587022614568, 'ela_level.lda_qda_25': -0.1612592264403528}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.5391153352322706, 'ela_distr.skewness': 1.3532406910589356, 'ela_meta.lin_simple.adj_r2': 0.6394396766677849, 'ela_meta.lin_simple.intercept': 0.184328047174486, 'ela_meta.lin_simple.coef.max': 0.3739667074038988, 'ela_meta.quad_simple.adj_r2': 0.9081512097891925, 'ic.eps_ratio': 0.7521367521367524, 'ic.eps_s': 1.0266666666666673, 'nbc.nb_fitness.cor': 0.42922718710375485, 'ela_level.mmce_qda_25': 0.4775587022614568, 'ela_level.lda_qda_25': 0.1612592264403528}, 'Raw manhattan distance (min-max normalized)': 6.845090201935553, 'Penalized, niche distance': 6.845090201935553, 'Niche radius': 1.9180045454545454}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim5,fid20,(4E8),exp-11-24_230750-f20_(4E8)_seed1312,worst1
+14af7bd1-538e-442c-b5e0-65f17be9752f,6.914912578845692,MultimodalBenchmark,"A highly multimodal fractal landscape with recursive tangent interactions, self-similar basin structures, and logarithmic barrier penalties to create scale-invariant optimization challenges with nested complexity, now enhanced with dynamic frequency modulation and adaptive penalty scaling.","import numpy as np
+
+class MultimodalBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+    
+    def f(self, x):
+        # Ensure x is within bounds [-5, 5]
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Fractal recursive tangent interactions with self-similar basins
+        fractal_tangent = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, min(i+4, self.dim)):
+                dist = np.abs(x[i] - x[j])
+                fractal_tangent += np.tan(dist * (1 + 0.3 * np.sin(i * j))) * np.cos(3 * dist)
+        
+        # Self-similar basin structures with logarithmic penalties
+        basin_structures = 0.0
+        for i in range(self.dim):
+            basin_pos = 2.5 * np.cos(i * np.pi / (self.dim + 1))
+            basin_width = 0.5 + 0.3 * np.sin(i * np.pi / self.dim)
+            basin_height = 2.0 + 0.8 * np.cos(i * np.pi / (self.dim + 2))
+            basin_structures += basin_height * np.exp(-0.5 * ((x[i] - basin_pos) ** 2) / (basin_width ** 2)) * np.sin(5 * x[i])
+        
+        # Logarithmic barrier penalties with dynamic scaling
+        log_penalties = 0.0
+        for i in range(self.dim):
+            if np.abs(x[i]) > 4.2:
+                log_penalties += np.log(np.abs(x[i]) - 4.0) * np.exp(-0.3 * x[i]**2)
+            elif np.abs(x[i]) > 3.5:
+                log_penalties += np.log(np.abs(x[i]) - 3.0) * np.cos(2 * x[i])
+        
+        # Dynamic frequency modulation with adaptive scaling
+        freq_modulation = 0.0
+        for i in range(self.dim):
+            freq = 2 + 1.5 * np.sin(i * 0.7) + 0.8 * np.cos(i * 0.3)
+            freq_modulation += np.sin(freq * x[i]) * np.cos(freq * x[i] * 0.5) * np.exp(-0.02 * i)
+        
+        # Cross-dimensional exponential interactions with phase coupling
+        cross_exp = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                phase = np.cos(i * j * 0.4) + 0.5 * np.sin(i + j)
+                cross_exp += np.exp(-np.abs(x[i] - x[j])) * np.sin(x[i] + x[j] + phase)
+        
+        # Nested harmonic oscillations with variable amplitudes
+        nested_harmonics = 0.0
+        for i in range(self.dim):
+            amp = 1.2 + 0.4 * np.sin(i * 0.6)
+            freq = 1.5 + 0.8 * np.cos(i * 0.4)
+            nested_harmonics += amp * np.sin(freq * x[i]) * np.cos(3 * freq * x[i])
+        
+        # Quantum-like probability distributions with multi-scale peaks
+        quantum_prob = 0.0
+        for i in range(self.dim):
+            peak_pos = 4.0 * np.sin(i * np.pi / (self.dim + 1))
+            width = 0.6 + 0.3 * np.cos(i * np.pi / self.dim)
+            height = 1.8 + 0.7 * np.sin(i * np.pi / (self.dim + 2))
+            quantum_prob += height * np.exp(-0.5 * ((x[i] - peak_pos) ** 2) / (width ** 2)) * np.cos(6 * x[i])
+        
+        # Combined fitness with enhanced weights and dynamic scaling
+        return 0.25 * fractal_tangent + 0.2 * basin_structures + 0.15 * log_penalties + 0.15 * freq_modulation + 0.1 * cross_exp + 0.08 * nested_harmonics + 0.07 * quantum_prob",,19,"The landscape 'MultimodalBenchmark' had manhattan distance (fitness) 6.915. Lower is better.
+disp.ratio_mean_02: error 0.459
+ela_distr.skewness: error -1.356
+ela_meta.lin_simple.adj_r2: error -0.640
+ela_meta.lin_simple.intercept: error 0.848
+ela_meta.lin_simple.coef.max: error -0.373
+ela_meta.quad_simple.adj_r2: error -0.910
+ic.eps_ratio: error -0.688
+ic.eps_s: error -0.841
+nbc.nb_fitness.cor: error 0.157
+ela_level.mmce_qda_25: error 0.480
+ela_level.lda_qda_25: error -0.162
+",,['bfb25dd9-cb71-471c-9c9b-87b72c4de84e'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.9493, 'ela_distr.skewness': -29.4158, 'ela_meta.lin_simple.adj_r2': 0.0004, 'ela_meta.lin_simple.intercept': 0.9263, 'ela_meta.lin_simple.coef.max': 0.0005, 'ela_meta.quad_simple.adj_r2': 0.0004, 'ic.eps_ratio': -3.8188, 'ic.eps_s': -2.0771, 'nbc.nb_fitness.cor': -0.2172, 'ela_level.mmce_qda_25': 0.252, 'ela_level.lda_qda_25': 0.9937}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.1577, 'ela_distr.skewness': 0.1849, 'ela_meta.lin_simple.adj_r2': 0.6685, 'ela_meta.lin_simple.intercept': 0.2145, 'ela_meta.lin_simple.coef.max': 0.373, 'ela_meta.quad_simple.adj_r2': 0.9169, 'ic.eps_ratio': 0.7521, 'ic.eps_s': 0.4981, 'nbc.nb_fitness.cor': 0.5984, 'ela_level.mmce_qda_25': 0.3506, 'ela_level.lda_qda_25': 0.2789}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.6167, 'ela_distr.skewness': -1.1712, 'ela_meta.lin_simple.adj_r2': 0.0281, 'ela_meta.lin_simple.intercept': 1.0626, 'ela_meta.lin_simple.coef.max': 0.0003, 'ela_meta.quad_simple.adj_r2': 0.0069, 'ic.eps_ratio': 0.0641, 'ic.eps_s': -0.3429, 'nbc.nb_fitness.cor': 0.7557, 'ela_level.mmce_qda_25': 0.831, 'ela_level.lda_qda_25': 0.1171}, 'Min-max distances': {'disp.ratio_mean_02': 0.45902715591053656, 'ela_distr.skewness': -1.3561673215620536, 'ela_meta.lin_simple.adj_r2': -0.6404100597784252, 'ela_meta.lin_simple.intercept': 0.8480862495788573, 'ela_meta.lin_simple.coef.max': -0.3727267055485587, 'ela_meta.quad_simple.adj_r2': -0.910068876764795, 'ic.eps_ratio': -0.6880341880341883, 'ic.eps_s': -0.8409523809523813, 'nbc.nb_fitness.cor': 0.15729254855707253, 'ela_level.mmce_qda_25': 0.4803756037690943, 'ela_level.lda_qda_25': -0.16177148838972874}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.45902715591053656, 'ela_distr.skewness': 1.3561673215620536, 'ela_meta.lin_simple.adj_r2': 0.6404100597784252, 'ela_meta.lin_simple.intercept': 0.8480862495788573, 'ela_meta.lin_simple.coef.max': 0.3727267055485587, 'ela_meta.quad_simple.adj_r2': 0.910068876764795, 'ic.eps_ratio': 0.6880341880341883, 'ic.eps_s': 0.8409523809523813, 'nbc.nb_fitness.cor': 0.15729254855707253, 'ela_level.mmce_qda_25': 0.4803756037690943, 'ela_level.lda_qda_25': 0.16177148838972874}, 'Raw manhattan distance (min-max normalized)': 6.914912578845692, 'Penalized, niche distance': 20.744737736537076, 'Niche radius': 1.9501666666666668}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim5,fid20,(4E8),exp-11-24_230750-f20_(4E8)_seed1312,worst2
+ad666727-38ee-49ea-b3b5-9edae0f11685,7.302995930290447,ChaoticLogisticBenchmark,"A highly multimodal optimization landscape combining chaotic tent maps, quantum-inspired radial basis functions, and fractal-based cross-dimensional interactions with dynamic scaling and memory-dependent penalty mechanisms, enhanced with novel harmonic coupling and adaptive penalty scaling to improve algorithmic challenge and benchmark performance.","import numpy as np
+
+class ChaoticLogisticBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        self.global_min = 0.0
+        
+    def f(self, x):
+        x = np.array(x)
+        
+        # Chaotic tent map component with memory and dynamic parameter modulation
+        tent_comp = 0.0
+        for i in range(self.dim):
+            if i < len(x):
+                # Memory-based tent map with previous values
+                prev_val = x[i-1] if i > 0 else np.sin(x[i])
+                r_param = 1.5 + 2.0 * np.sin(i * np.pi / self.dim + np.cos(i))
+                if prev_val < 0.5:
+                    tent_comp += r_param * prev_val
+                else:
+                    tent_comp += r_param * (1 - prev_val)
+        
+        # Quantum-inspired radial basis function with phase modulation
+        rbf_comp = 0.0
+        for i in range(self.dim):
+            if i < len(x):
+                center = 3.0 * np.sin(i * np.pi / self.dim) + 2.0 * np.cos(i * np.pi / (self.dim + 1))
+                width = 0.3 + 1.2 * np.sin(i * np.pi / (self.dim + 2)) ** 2
+                phase = np.sin(x[i] * np.pi / 4.0)
+                rbf_comp += np.exp(-0.5 * ((x[i] - center) / width) ** 2) * np.cos(phase)
+        
+        # Fractal-based cross-dimensional coupling with self-similar interactions
+        cross_comp = 0.0
+        for i in range(self.dim):
+            if i < len(x):
+                for j in range(i+1, self.dim):
+                    if j < len(x):
+                        # Self-similar distance metric with fractal dimension scaling
+                        dist = np.abs(x[i] - x[j]) ** (1.0 + 0.5 * np.sin((i+j) * np.pi / self.dim))
+                        interaction = np.sin(x[i] * x[j] * np.pi / 4.0) * np.cos(x[i] + x[j])
+                        cross_comp += (1.0 / (dist + 0.01)) * interaction
+        
+        # Enhanced harmonic modulation with frequency coupling and adaptive scaling
+        harm_comp = 0.0
+        for i in range(self.dim):
+            if i < len(x):
+                freq1 = 3.0 + 2.0 * np.sin(i * np.pi / self.dim)
+                freq2 = 2.0 + 1.5 * np.cos(i * np.pi / (self.dim + 3))
+                freq3 = 1.0 + 0.8 * np.sin(i * np.pi / (self.dim + 4))
+                # Add adaptive scaling factor based on dimension
+                scale_factor = 1.0 + 0.2 * np.sin(i * np.pi / self.dim)
+                harm_comp += scale_factor * np.sin(freq1 * x[i]) * np.cos(freq2 * x[i] ** 2) * np.tan(freq3 * x[i])
+        
+        # Enhanced memory-dependent penalty with adaptive fractal scaling
+        penalty = 0.0
+        for i in range(self.dim):
+            if i < len(x):
+                # Adaptive penalty based on dimension and position
+                adapt_factor = 1.0 + 0.3 * np.sin(i * np.pi / self.dim)
+                if x[i] < -5.0:
+                    penalty += adapt_factor * 10.0 * np.exp(-0.3 * (x[i] + 5.0) ** 2) * (1.0 + 0.5 * np.sin(i))
+                elif x[i] > 5.0:
+                    penalty += adapt_factor * 10.0 * np.exp(-0.3 * (x[i] - 5.0) ** 2) * (1.0 + 0.5 * np.cos(i))
+        
+        # Add novel coupling term between chaotic and harmonic components
+        coupling_term = 0.0
+        for i in range(self.dim):
+            if i < len(x):
+                coupling_term += tent_comp * harm_comp * np.sin(x[i] * np.pi / 2.0)
+        
+        # Combine all components with enhanced fractal-weighting scheme
+        result = (0.25 * tent_comp + 0.3 * rbf_comp + 0.2 * cross_comp + 
+                 0.2 * harm_comp + 0.05 * coupling_term)
+        
+        return result + penalty",,74,"The landscape 'ChaoticLogisticBenchmark' had manhattan distance (fitness) 7.303. Lower is better.
+disp.ratio_mean_02: error 0.040
+ela_distr.skewness: error -1.584
+ela_meta.lin_simple.adj_r2: error -0.638
+ela_meta.lin_simple.intercept: error 0.891
+ela_meta.lin_simple.coef.max: error -0.374
+ela_meta.quad_simple.adj_r2: error -0.908
+ic.eps_ratio: error -0.855
+ic.eps_s: error -1.070
+nbc.nb_fitness.cor: error 0.288
+ela_level.mmce_qda_25: error 0.497
+ela_level.lda_qda_25: error -0.159
+",,['71ab6357-947b-497e-ba7a-59c1ec8ed43c'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.5652, 'ela_distr.skewness': -34.6001, 'ela_meta.lin_simple.adj_r2': 0.0028, 'ela_meta.lin_simple.intercept': 0.9632, 'ela_meta.lin_simple.coef.max': 0.0003, 'ela_meta.quad_simple.adj_r2': 0.003, 'ic.eps_ratio': -4.3393, 'ic.eps_s': -2.3974, 'nbc.nb_fitness.cor': -0.146, 'ela_level.mmce_qda_25': 0.2568, 'ela_level.lda_qda_25': 1.0125}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.1577, 'ela_distr.skewness': 0.1849, 'ela_meta.lin_simple.adj_r2': 0.6685, 'ela_meta.lin_simple.intercept': 0.2145, 'ela_meta.lin_simple.coef.max': 0.373, 'ela_meta.quad_simple.adj_r2': 0.9169, 'ic.eps_ratio': 0.7521, 'ic.eps_s': 0.4981, 'nbc.nb_fitness.cor': 0.5984, 'ela_level.mmce_qda_25': 0.3506, 'ela_level.lda_qda_25': 0.2789}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.1978, 'ela_distr.skewness': -1.399, 'ela_meta.lin_simple.adj_r2': 0.0304, 'ela_meta.lin_simple.intercept': 1.1052, 'ela_meta.lin_simple.coef.max': -0.0014, 'ela_meta.quad_simple.adj_r2': 0.0094, 'ic.eps_ratio': -0.1026, 'ic.eps_s': -0.5714, 'nbc.nb_fitness.cor': 0.8863, 'ela_level.mmce_qda_25': 0.8479, 'ela_level.lda_qda_25': 0.1201}, 'Min-max distances': {'disp.ratio_mean_02': 0.04008385494592617, 'ela_distr.skewness': -1.5839840504805036, 'ela_meta.lin_simple.adj_r2': -0.6380862725135297, 'ela_meta.lin_simple.intercept': 0.8907287705411042, 'ela_meta.lin_simple.coef.max': -0.3744303078527757, 'ela_meta.quad_simple.adj_r2': -0.9075683228684971, 'ic.eps_ratio': -0.8547008547008549, 'ic.eps_s': -1.0695238095238098, 'nbc.nb_fitness.cor': 0.287886154750016, 'ela_level.mmce_qda_25': 0.4972770128149182, 'ela_level.lda_qda_25': -0.15872651929851114}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.04008385494592617, 'ela_distr.skewness': 1.5839840504805036, 'ela_meta.lin_simple.adj_r2': 0.6380862725135297, 'ela_meta.lin_simple.intercept': 0.8907287705411042, 'ela_meta.lin_simple.coef.max': 0.3744303078527757, 'ela_meta.quad_simple.adj_r2': 0.9075683228684971, 'ic.eps_ratio': 0.8547008547008549, 'ic.eps_s': 1.0695238095238098, 'nbc.nb_fitness.cor': 0.287886154750016, 'ela_level.mmce_qda_25': 0.4972770128149182, 'ela_level.lda_qda_25': 0.15872651929851114}, 'Raw manhattan distance (min-max normalized)': 7.302995930290447, 'Penalized, niche distance': 7.302995930290447, 'Niche radius': 4.492813333333332}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim5,fid20,(2E4),exp-11-27_020014-f20_(2E4)_seed1314,worst3

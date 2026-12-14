@@ -1,0 +1,1077 @@
+id,fitness,name,description,code,configspace,generation,feedback,error,parent_ids,operator,metadata,task_prompt,dim,problem,ES_config,run,standing
+9384895b-b041-4e53-a445-1b0e8dce7f34,1.1467539837349074,PolynomialHarmonicBenchmark,"A multimodal optimization landscape combining polynomial chaos, spherical harmonic decomposition, and adaptive gradient modulation to create a highly complex search space with dynamic conditioning and numerous local minima.","import numpy as np
+
+class PolynomialHarmonicBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        # Precompute harmonic frequencies and weights
+        self.frequencies = np.arange(1, dim + 1)
+        self.weights = np.exp(-np.arange(dim) * 0.3)
+        
+    def f(self, x):
+        # Ensure x is within bounds [-5, 5]
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Polynomial chaos component with mixed monomials
+        poly_chaos = 0.0
+        for i in range(self.dim):
+            poly_chaos += self.weights[i] * (x[i]**4 + x[i]**3 - 2*x[i]**2 + x[i])
+        
+        # Spherical harmonic decomposition with angular coupling
+        spherical_harmonic = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                dist = np.sqrt(x[i]**2 + x[j]**2)
+                angle = np.arctan2(x[j], x[i])
+                spherical_harmonic += np.sin(self.frequencies[i] * angle) * np.cos(self.frequencies[j] * angle) * np.exp(-dist/5.0)
+        
+        # Adaptive gradient modulation with dynamic scaling
+        grad_mod = 0.0
+        for i in range(self.dim):
+            grad_mod += (x[i]**2 + 1.0) * np.sin(x[i]) * np.cos(0.5 * x[i])
+        
+        # Cross-dimensional polynomial interactions
+        cross_poly = 0.0
+        for i in range(self.dim - 1):
+            cross_poly += (x[i] * x[i+1])**2 + (x[i] + x[i+1])**3
+        
+        # Multi-scale oscillatory component
+        oscillatory = 0.0
+        for i in range(self.dim):
+            oscillatory += np.sin(2.0 * self.frequencies[i] * x[i]) * np.cos(3.0 * self.frequencies[i] * x[i])
+        
+        # Fractal-like recursive interaction
+        fractal = 0.0
+        if self.dim >= 3:
+            for i in range(self.dim - 2):
+                fractal += np.sin(x[i] + x[i+1] + x[i+2]) * np.cos(x[i] * x[i+1] * x[i+2])
+        
+        # Dimensionality-adaptive scaling factor
+        scale_factor = 1.0 + 0.5 * np.log(self.dim + 1)
+        
+        # Combined function with weighted components
+        return scale_factor * (0.7 * poly_chaos + 0.6 * spherical_harmonic + 
+                              0.5 * grad_mod + 0.4 * cross_poly + 
+                              0.3 * oscillatory + 0.2 * fractal)",,30,"The landscape 'PolynomialHarmonicBenchmark' had manhattan distance (fitness) 1.147. Lower is better.
+disp.ratio_mean_02: error 0.552
+ela_distr.skewness: error 0.017
+ela_meta.lin_simple.adj_r2: error -0.097
+ela_meta.lin_simple.intercept: error -0.077
+ela_meta.lin_simple.coef.max: error -0.074
+ela_meta.quad_simple.adj_r2: error -0.093
+ic.eps_ratio: error -0.049
+ic.eps_s: error -0.059
+nbc.nb_fitness.cor: error -0.065
+ela_level.mmce_qda_25: error 0.037
+ela_level.lda_qda_25: error -0.028
+",,['b9206e78-03e6-42d0-acff-2e1da5925e49'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.9418, 'ela_distr.skewness': 1.0027, 'ela_meta.lin_simple.adj_r2': 0.4993, 'ela_meta.lin_simple.intercept': 0.317, 'ela_meta.lin_simple.coef.max': 0.0191, 'ela_meta.quad_simple.adj_r2': 0.9067, 'ic.eps_ratio': -1.9169, 'ic.eps_s': -1.3163, 'nbc.nb_fitness.cor': -0.5351, 'ela_level.mmce_qda_25': 0.1368, 'ela_level.lda_qda_25': 1.3275}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.037, 'ela_distr.skewness': 0.1454, 'ela_meta.lin_simple.adj_r2': 0.6073, 'ela_meta.lin_simple.intercept': 0.4046, 'ela_meta.lin_simple.coef.max': 0.2966, 'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.8648, 'ic.eps_s': 0.6328, 'nbc.nb_fitness.cor': 0.2802, 'ela_level.mmce_qda_25': 0.3976, 'ela_level.lda_qda_25': 0.229}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.5887, 'ela_distr.skewness': 0.1624, 'ela_meta.lin_simple.adj_r2': 0.5105, 'ela_meta.lin_simple.intercept': 0.3279, 'ela_meta.lin_simple.coef.max': 0.223, 'ela_meta.quad_simple.adj_r2': 0.9072, 'ic.eps_ratio': 0.8156, 'ic.eps_s': 0.5738, 'nbc.nb_fitness.cor': 0.2156, 'ela_level.mmce_qda_25': 0.4346, 'ela_level.lda_qda_25': 0.2006}, 'Min-max distances': {'disp.ratio_mean_02': 0.5517242938387172, 'ela_distr.skewness': 0.016977436825402065, 'ela_meta.lin_simple.adj_r2': -0.09682901006677158, 'ela_meta.lin_simple.intercept': -0.07666454669484934, 'ela_meta.lin_simple.coef.max': -0.07357895369766645, 'ela_meta.quad_simple.adj_r2': -0.09277518846828359, 'ic.eps_ratio': -0.04917257683215148, 'ic.eps_s': -0.059016393442622994, 'nbc.nb_fitness.cor': -0.06459425256817483, 'ela_level.mmce_qda_25': 0.03702213419349115, 'ela_level.lda_qda_25': -0.028399197106776825}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.5517242938387172, 'ela_distr.skewness': 0.016977436825402065, 'ela_meta.lin_simple.adj_r2': 0.09682901006677158, 'ela_meta.lin_simple.intercept': 0.07666454669484934, 'ela_meta.lin_simple.coef.max': 0.07357895369766645, 'ela_meta.quad_simple.adj_r2': 0.09277518846828359, 'ic.eps_ratio': 0.04917257683215148, 'ic.eps_s': 0.059016393442622994, 'nbc.nb_fitness.cor': 0.06459425256817483, 'ela_level.mmce_qda_25': 0.03702213419349115, 'ela_level.lda_qda_25': 0.028399197106776825}, 'Raw manhattan distance (min-max normalized)': 1.1467539837349074, 'Penalized, niche distance': 3.4402619512047226, 'Niche radius': 1.0737227272727272}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim10,fid1,(4E8),exp-11-25_054204-f1_(4E8)_seed1313,pod1
+a6c2d987-f4d0-4706-ab89-afeec0d9ef8c,1.2158980097836316,ChaoticGaussianCorrelationBenchmark,A multimodal optimization landscape combining chaotic sine waves with radial basis functions and cross-dimensional interactions to improve conditioning and search difficulty.,"import numpy as np
+
+class ChaoticGaussianCorrelationBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        
+        # Chaotic sine wave parameters
+        self.chaos_rates = np.random.uniform(0.5, 2.0, dim)
+        self.chaos_states = np.random.uniform(0.1, 0.9, dim)
+        
+        # Radial basis function centers and widths
+        np.random.seed(42)
+        self.rbf_centers = np.random.uniform(-5.0, 5.0, (8, dim))
+        self.rbf_widths = np.random.uniform(0.3, 1.5, 8)
+        self.rbf_heights = np.random.uniform(0.5, 3.0, 8)
+        
+        # Cross-dimensional interaction matrix
+        self.interaction_matrix = np.random.uniform(-0.3, 0.3, (dim, dim))
+        np.fill_diagonal(self.interaction_matrix, 0.0)
+        
+        # Adaptive modulation factors
+        self.adaptive_factors = np.random.uniform(0.5, 2.0, dim)
+        
+    def f(self, x):
+        x = np.array(x)
+        if len(x) != self.dim:
+            if len(x) < self.dim:
+                x = np.pad(x, (0, self.dim - len(x)), 'constant', constant_values=0.0)
+            else:
+                x = x[:self.dim]
+        
+        # Chaotic sine wave component
+        chaotic_component = 0.0
+        for i in range(self.dim):
+            # Update chaos state
+            self.chaos_states[i] = self.chaos_rates[i] * self.chaos_states[i] * (1 - self.chaos_states[i])
+            
+            # Sine wave with chaotic modulation and adaptive factor
+            sine_term = np.sin(self.chaos_states[i] * x[i] + np.pi/4) * (1 + 0.3 * np.sin(5 * self.chaos_states[i]))
+            chaotic_component += sine_term * self.adaptive_factors[i]
+        
+        # Radial basis functions with cross-dimensional interactions
+        rbf_component = 0.0
+        for i in range(8):
+            diff = x - self.rbf_centers[i]
+            
+            # Apply interaction matrix to create correlated dimensions
+            correlated_diff = np.dot(self.interaction_matrix, diff)
+            distance = np.sum(diff**2 + correlated_diff**2)
+            
+            # RBF function with adaptive width and height
+            rbf_value = self.rbf_heights[i] * np.exp(-distance / (2 * self.rbf_widths[i]**2))
+            rbf_component += rbf_value
+        
+        # Combine components with dynamic weighting
+        total = 0.4 * chaotic_component + 0.6 * rbf_component
+        
+        # Add dimensionality scaling with chaotic influence
+        dim_scaling = 1.0 + 0.15 * np.mean(self.chaos_states) * (self.dim - 1)
+        total *= dim_scaling
+        
+        return total",,275,"The landscape 'ChaoticGaussianCorrelationBenchmark' had manhattan distance (fitness) 1.216. Lower is better.
+disp.ratio_mean_02: error 0.536
+ela_distr.skewness: error -0.016
+ela_meta.lin_simple.adj_r2: error 0.041
+ela_meta.lin_simple.intercept: error 0.223
+ela_meta.lin_simple.coef.max: error 0.016
+ela_meta.quad_simple.adj_r2: error -0.060
+ic.eps_ratio: error -0.021
+ic.eps_s: error -0.059
+nbc.nb_fitness.cor: error -0.150
+ela_level.mmce_qda_25: error -0.020
+ela_level.lda_qda_25: error -0.073
+",,['c0005eb3-5e1f-44fe-998e-1a914d7e9a63'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.9331, 'ela_distr.skewness': -0.2108, 'ela_meta.lin_simple.adj_r2': 0.6405, 'ela_meta.lin_simple.intercept': 0.6041, 'ela_meta.lin_simple.coef.max': 0.0263, 'ela_meta.quad_simple.adj_r2': 0.9397, 'ic.eps_ratio': -1.8368, 'ic.eps_s': -1.3163, 'nbc.nb_fitness.cor': -0.5848, 'ela_level.mmce_qda_25': 0.1216, 'ela_level.lda_qda_25': 1.1053}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.037, 'ela_distr.skewness': 0.1454, 'ela_meta.lin_simple.adj_r2': 0.6073, 'ela_meta.lin_simple.intercept': 0.4046, 'ela_meta.lin_simple.coef.max': 0.2966, 'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.8648, 'ic.eps_s': 0.6328, 'nbc.nb_fitness.cor': 0.2802, 'ela_level.mmce_qda_25': 0.3976, 'ela_level.lda_qda_25': 0.229}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.5734, 'ela_distr.skewness': 0.1297, 'ela_meta.lin_simple.adj_r2': 0.6485, 'ela_meta.lin_simple.intercept': 0.628, 'ela_meta.lin_simple.coef.max': 0.3123, 'ela_meta.quad_simple.adj_r2': 0.9401, 'ic.eps_ratio': 0.844, 'ic.eps_s': 0.5738, 'nbc.nb_fitness.cor': 0.1301, 'ela_level.mmce_qda_25': 0.3773, 'ela_level.lda_qda_25': 0.1556}, 'Min-max distances': {'disp.ratio_mean_02': 0.5363751420352102, 'ela_distr.skewness': -0.015697997853441198, 'ela_meta.lin_simple.adj_r2': 0.041196014405198045, 'ela_meta.lin_simple.intercept': 0.22337657414895246, 'ela_meta.lin_simple.coef.max': 0.015670259916433393, 'ela_meta.quad_simple.adj_r2': -0.0599487097917939, 'ic.eps_ratio': -0.020803782505910307, 'ic.eps_s': -0.059016393442622994, 'nbc.nb_fitness.cor': -0.15006424130459745, 'ela_level.mmce_qda_25': -0.020321932356209604, 'ela_level.lda_qda_25': -0.0734269620232621}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.5363751420352102, 'ela_distr.skewness': 0.015697997853441198, 'ela_meta.lin_simple.adj_r2': 0.041196014405198045, 'ela_meta.lin_simple.intercept': 0.22337657414895246, 'ela_meta.lin_simple.coef.max': 0.015670259916433393, 'ela_meta.quad_simple.adj_r2': 0.0599487097917939, 'ic.eps_ratio': 0.020803782505910307, 'ic.eps_s': 0.059016393442622994, 'nbc.nb_fitness.cor': 0.15006424130459745, 'ela_level.mmce_qda_25': 0.020321932356209604, 'ela_level.lda_qda_25': 0.0734269620232621}, 'Raw manhattan distance (min-max normalized)': 1.2158980097836316, 'Penalized, niche distance': 1.2158980097836316, 'Niche radius': 2.0427}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim10,fid1,(1E1),exp-11-30_171333-f1_(1E1)_seed1316,pod2
+e32d1636-73b9-4c95-b437-90d7d8c03345,1.2411590332905613,AdaptiveRidgeGaussianLandscape,"A multimodal optimization landscape combining Gaussian mixture potentials with enhanced sinusoidal modulation, adaptive ridge structures, and fractal-like components, with improved gradient complexity and local optima distribution to achieve better benchmark performance.","import numpy as np
+
+class AdaptiveRidgeGaussianLandscape:
+    def __init__(self, dim):
+        self.dim = dim
+        # Initialize Gaussian mixture components
+        self.n_components = 10
+        self.gauss_means = np.random.uniform(-4.0, 4.0, (self.n_components, dim))
+        self.gauss_stds = np.random.uniform(0.2, 1.5, (self.n_components, dim))
+        self.gauss_weights = np.random.uniform(0.3, 2.5, self.n_components)
+        # Initialize sinusoidal modulation parameters
+        self.sin_freqs = np.random.uniform(2.0, 6.0, dim)
+        self.sin_amplitudes = np.random.uniform(0.4, 2.5, dim)
+        # Initialize ridge structure parameters with shifts
+        self.ridge_centers = np.random.uniform(-4.0, 4.0, (8, dim)) + 0.3 * np.random.randn(8, dim)
+        self.ridge_widths = np.random.uniform(0.2, 2.5, 8)
+        self.ridge_heights = np.random.uniform(0.4, 3.5, 8)
+        # Initialize adaptive scaling
+        self.adaptive_scale = np.random.uniform(0.1, 2.5, dim)
+        # Add fractal-like components for enhanced complexity
+        self.fractal_freqs = np.random.uniform(0.2, 3.0, dim)
+        self.fractal_amplitudes = np.random.uniform(0.03, 1.2, dim)
+        # Additional hyperparameters to improve landscape characteristics
+        self.hyper_weights = np.random.uniform(0.5, 3.0, 5)
+        
+    def f(self, x):
+        # Scale input to [-5, 5] domain
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Compute Gaussian mixture potential
+        gaussian_potential = 0.0
+        for i in range(self.n_components):
+            gauss_val = 0.0
+            for j in range(self.dim):
+                gauss_val += ((x[j] - self.gauss_means[i, j]) / self.gauss_stds[i, j])**2
+            gaussian_potential += self.gauss_weights[i] * np.exp(-0.5 * gauss_val)
+        
+        # Add sinusoidal modulation
+        sin_modulation = 0.0
+        for j in range(self.dim):
+            sin_modulation += self.sin_amplitudes[j] * np.sin(self.sin_freqs[j] * x[j])
+        
+        # Add ridge structure contributions
+        ridge_potential = 0.0
+        for i in range(8):
+            ridge_dist = 0.0
+            for j in range(self.dim):
+                ridge_dist += ((x[j] - self.ridge_centers[i, j]) / self.ridge_widths[i])**2
+            ridge_val = np.exp(-0.5 * ridge_dist)
+            ridge_potential += self.ridge_heights[i] * ridge_val
+        
+        # Add adaptive scaling terms with nonlinear interaction
+        scale_terms = 0.0
+        for j in range(self.dim):
+            scale_terms += self.adaptive_scale[j] * x[j]**3
+            
+        # Add fractal-like components for enhanced landscape complexity
+        fractal_terms = 0.0
+        for j in range(self.dim):
+            fractal_terms += self.fractal_amplitudes[j] * np.sin(self.fractal_freqs[j] * x[j]) * np.cos(self.fractal_freqs[j] * x[j])
+        
+        # Add additional polynomial terms to increase gradient complexity
+        poly_terms = 0.0
+        for j in range(self.dim):
+            poly_terms += (x[j]**4 + x[j]**2) * self.hyper_weights[j % 5]
+        
+        # Combine all components with modified weights
+        total = -gaussian_potential + 1.8 * sin_modulation + ridge_potential + 0.3 * scale_terms + 0.15 * fractal_terms + 0.05 * poly_terms
+        
+        return total",,48,"The landscape 'AdaptiveRidgeGaussianLandscape' had manhattan distance (fitness) 1.241. Lower is better.
+disp.ratio_mean_02: error 0.528
+ela_distr.skewness: error 0.010
+ela_meta.lin_simple.adj_r2: error 0.035
+ela_meta.lin_simple.intercept: error -0.105
+ela_meta.lin_simple.coef.max: error -0.086
+ela_meta.quad_simple.adj_r2: error -0.143
+ic.eps_ratio: error -0.056
+ic.eps_s: error -0.092
+nbc.nb_fitness.cor: error -0.103
+ela_level.mmce_qda_25: error 0.026
+ela_level.lda_qda_25: error -0.057
+",,['798d065b-5da3-4734-b5b8-5d49805ca5cb'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.9283, 'ela_distr.skewness': 0.7302, 'ela_meta.lin_simple.adj_r2': 0.6337, 'ela_meta.lin_simple.intercept': 0.2896, 'ela_meta.lin_simple.coef.max': 0.0181, 'ela_meta.quad_simple.adj_r2': 0.8559, 'ic.eps_ratio': -1.9369, 'ic.eps_s': -1.3564, 'nbc.nb_fitness.cor': -0.5572, 'ela_level.mmce_qda_25': 0.134, 'ela_level.lda_qda_25': 1.1851}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.037, 'ela_distr.skewness': 0.1454, 'ela_meta.lin_simple.adj_r2': 0.6073, 'ela_meta.lin_simple.intercept': 0.4046, 'ela_meta.lin_simple.coef.max': 0.2966, 'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.8648, 'ic.eps_s': 0.6328, 'nbc.nb_fitness.cor': 0.2802, 'ela_level.mmce_qda_25': 0.3976, 'ela_level.lda_qda_25': 0.229}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.5648, 'ela_distr.skewness': 0.155, 'ela_meta.lin_simple.adj_r2': 0.6419, 'ela_meta.lin_simple.intercept': 0.2993, 'ela_meta.lin_simple.coef.max': 0.2105, 'ela_meta.quad_simple.adj_r2': 0.8567, 'ic.eps_ratio': 0.8085, 'ic.eps_s': 0.541, 'nbc.nb_fitness.cor': 0.1776, 'ela_level.mmce_qda_25': 0.424, 'ela_level.lda_qda_25': 0.1717}, 'Min-max distances': {'disp.ratio_mean_02': 0.5278150912497607, 'ela_distr.skewness': 0.009638439322319253, 'ela_meta.lin_simple.adj_r2': 0.034596552935486136, 'ela_meta.lin_simple.intercept': -0.10530392589949994, 'ela_meta.lin_simple.coef.max': -0.08611801016101117, 'ela_meta.quad_simple.adj_r2': -0.14333118401967215, 'ic.eps_ratio': -0.056264775413711776, 'ic.eps_s': -0.09180327868852467, 'nbc.nb_fitness.cor': -0.10257385434511213, 'ela_level.mmce_qda_25': 0.02645875351328314, 'ela_level.lda_qda_25': -0.057255167742180424}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.5278150912497607, 'ela_distr.skewness': 0.009638439322319253, 'ela_meta.lin_simple.adj_r2': 0.034596552935486136, 'ela_meta.lin_simple.intercept': 0.10530392589949994, 'ela_meta.lin_simple.coef.max': 0.08611801016101117, 'ela_meta.quad_simple.adj_r2': 0.14333118401967215, 'ic.eps_ratio': 0.056264775413711776, 'ic.eps_s': 0.09180327868852467, 'nbc.nb_fitness.cor': 0.10257385434511213, 'ela_level.mmce_qda_25': 0.02645875351328314, 'ela_level.lda_qda_25': 0.057255167742180424}, 'Raw manhattan distance (min-max normalized)': 1.2411590332905613, 'Penalized, niche distance': 1.2859074396185775, 'Niche radius': 0.70284}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim10,fid1,(2E4),exp-11-25_033403-f1_(2E4)_seed1313,pod3
+e6b413a3-657c-4d26-84d1-1b9bdd9a354f,2.6024449210265486,PolynomialHarmonicSymmetricBenchmark,"A multimodal optimization landscape combining polynomial potentials, harmonic couplings, spherical symmetry, and novel asymmetric gradient fields with dynamic conditioning, but with modified interaction terms and perturbation structure to increase local optima complexity and reduce global convergence speed.","import numpy as np
+
+class PolynomialHarmonicSymmetricBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        self.poly_degree = 3 + np.random.randint(2, 6)
+        self.harmonic_strength = 1.5 + np.random.rand() * 3.0
+        self.spherical_radius = 2.0 + np.random.rand() * 4.0
+        self.degeneracy_level = 0.5 + np.random.rand() * 2.0
+        self.local_perturbation = 0.1 + np.random.rand() * 0.5
+        self.structure_roughness = 0.3 + np.random.rand() * 1.0
+        self.asymmetric_strength = 0.8 + np.random.rand() * 2.5
+        self.conditioning_factor = 0.1 + np.random.rand() * 0.9
+        self.interaction_modulation = 0.5 + np.random.rand() * 1.5
+        
+    def f(self, x):
+        # Ensure x is within bounds [-5, 5]
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Polynomial potential component
+        poly_potential = 0.0
+        for i in range(self.dim):
+            poly_potential += (x[i] ** self.poly_degree)
+        
+        # Harmonic coupling between dimensions with modulation
+        harmonic_coupling = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                harmonic_coupling += self.interaction_modulation * np.cos(self.harmonic_strength * x[i] * x[j])
+        
+        # Spherical symmetry component
+        distance_from_origin = np.sum(x**2)
+        spherical_term = np.exp(-0.5 * (distance_from_origin / self.spherical_radius)**2)
+        
+        # Degeneracy modulation with multiple basins
+        degeneracy_modulation = 0.0
+        for i in range(self.dim):
+            degeneracy_modulation += np.sin(self.degeneracy_level * x[i])
+        
+        # Local perturbation for increased complexity - modified frequency and amplitude
+        local_noise = 0.0
+        for i in range(self.dim):
+            local_noise += self.local_perturbation * np.sin(15 * x[i]) * np.cos(7 * x[i])
+        
+        # Structural roughness via high-frequency modulation
+        roughness_term = 0.0
+        for k in range(1, int(self.structure_roughness) + 2):
+            freq_mod = 0.0
+            for i in range(self.dim):
+                freq_mod += np.sin(k * x[i]) * np.cos(k * x[i])
+            roughness_term += (1.0 / k**2.5) * freq_mod
+        
+        # Asymmetric gradient field component with modified nonlinearity
+        asymmetric_term = 0.0
+        for i in range(self.dim):
+            asymmetric_term += self.asymmetric_strength * (x[i]**4) * np.sin(x[i])
+        
+        # Dynamic conditioning term
+        conditioning_term = 0.0
+        for i in range(self.dim):
+            conditioning_term += self.conditioning_factor * x[i] * np.exp(-0.5 * x[i]**2)
+        
+        # Combine all components with modified weighted contributions
+        return (0.30 * poly_potential + 
+                0.15 * harmonic_coupling + 
+                0.20 * spherical_term + 
+                0.10 * degeneracy_modulation + 
+                0.05 * local_noise + 
+                0.08 * roughness_term + 
+                0.07 * asymmetric_term + 
+                0.05 * conditioning_term)",,75,"The landscape 'PolynomialHarmonicSymmetricBenchmark' had manhattan distance (fitness) 2.602. Lower is better.
+disp.ratio_mean_02: error 0.796
+ela_distr.skewness: error 0.005
+ela_meta.lin_simple.adj_r2: error -0.585
+ela_meta.lin_simple.intercept: error -0.040
+ela_meta.lin_simple.coef.max: error -0.286
+ela_meta.quad_simple.adj_r2: error -0.205
+ic.eps_ratio: error -0.035
+ic.eps_s: error -0.010
+nbc.nb_fitness.cor: error -0.193
+ela_level.mmce_qda_25: error 0.374
+ela_level.lda_qda_25: error -0.073
+",,['8f37e02c-6e56-40f7-a704-03f11c8f4e67'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 1.0791, 'ela_distr.skewness': 0.5442, 'ela_meta.lin_simple.adj_r2': -0.0001, 'ela_meta.lin_simple.intercept': 0.3516, 'ela_meta.lin_simple.coef.max': 0.0019, 'ela_meta.quad_simple.adj_r2': 0.7934, 'ic.eps_ratio': -1.8769, 'ic.eps_s': -1.2563, 'nbc.nb_fitness.cor': -0.6099, 'ela_level.mmce_qda_25': 0.226, 'ela_level.lda_qda_25': 1.1062}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.037, 'ela_distr.skewness': 0.1454, 'ela_meta.lin_simple.adj_r2': 0.6073, 'ela_meta.lin_simple.intercept': 0.4046, 'ela_meta.lin_simple.coef.max': 0.2966, 'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.8648, 'ic.eps_s': 0.6328, 'nbc.nb_fitness.cor': 0.2802, 'ela_level.mmce_qda_25': 0.3976, 'ela_level.lda_qda_25': 0.229}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.8329, 'ela_distr.skewness': 0.15, 'ela_meta.lin_simple.adj_r2': 0.0223, 'ela_meta.lin_simple.intercept': 0.3641, 'ela_meta.lin_simple.coef.max': 0.0104, 'ela_meta.quad_simple.adj_r2': 0.7946, 'ic.eps_ratio': 0.8298, 'ic.eps_s': 0.623, 'nbc.nb_fitness.cor': 0.087, 'ela_level.mmce_qda_25': 0.7711, 'ela_level.lda_qda_25': 0.1558}, 'Min-max distances': {'disp.ratio_mean_02': 0.7959275060580718, 'ela_distr.skewness': 0.004630459753981742, 'ela_meta.lin_simple.adj_r2': -0.585008213985196, 'ela_meta.lin_simple.intercept': -0.040497267002649884, 'ela_meta.lin_simple.coef.max': -0.28615873156528937, 'ela_meta.quad_simple.adj_r2': -0.20544716844304833, 'ic.eps_ratio': -0.034988179669030894, 'ic.eps_s': -0.009836065573770814, 'nbc.nb_fitness.cor': -0.19317185706769674, 'ela_level.mmce_qda_25': 0.37354126157726086, 'ela_level.lda_qda_25': -0.07323821033055206}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.7959275060580718, 'ela_distr.skewness': 0.004630459753981742, 'ela_meta.lin_simple.adj_r2': 0.585008213985196, 'ela_meta.lin_simple.intercept': 0.040497267002649884, 'ela_meta.lin_simple.coef.max': 0.28615873156528937, 'ela_meta.quad_simple.adj_r2': 0.20544716844304833, 'ic.eps_ratio': 0.034988179669030894, 'ic.eps_s': 0.009836065573770814, 'nbc.nb_fitness.cor': 0.19317185706769674, 'ela_level.mmce_qda_25': 0.37354126157726086, 'ela_level.lda_qda_25': 0.07323821033055206}, 'Raw manhattan distance (min-max normalized)': 2.6024449210265486, 'Penalized, niche distance': 4.794373744268226, 'Niche radius': 1.3642066666666666}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim10,fid1,(2E4),exp-11-27_121633-f1_(2E4)_seed1315,med1
+f84d6d84-1e85-4417-ba42-c7ebc90aca11,2.6034526285550057,ChaoticGradientBenchmark,"A chaotic gradient-based landscape with enhanced exponential attraction fields, modified trigonometric coupling terms, and improved noise modulation to better challenge optimization algorithms' convergence behavior and escape local minima.","import numpy as np
+
+class ChaoticGradientBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        
+    def f(self, x):
+        # Ensure x is within bounds
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Base quadratic term for global minimum attraction
+        f1 = np.sum(x**2)
+        
+        # Enhanced exponential attraction fields with chaotic modulation
+        attraction = 0.0
+        for i in range(self.dim):
+            attraction += np.exp(-0.3 * (x[i] - np.sin(i * 0.7))**2) + 0.15 * np.cos(2.5 * x[i]) + 0.05 * np.sin(4.0 * x[i])
+            
+        # Modified trigonometric coupling terms with varying frequencies and amplitudes
+        coupling = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, min(i+3, self.dim)):
+                coupling += np.sin(x[i] * x[j] * 0.5) * np.cos(0.3 * (x[i] + x[j])) / (1.0 + 0.5 * abs(x[i] - x[j]))
+                
+        # Improved adaptive noise modulation based on position and dimensionality
+        noise = 0.0
+        for i in range(self.dim):
+            noise += 0.08 * np.sin(8 * x[i]) * np.cos(6 * x[i]) * (1.0 + 0.15 * self.dim)
+            
+        # Enhanced hyperbolic tangent gradient modulation with fractal-like scaling
+        grad_mod = 0.0
+        for i in range(self.dim):
+            grad_mod += np.tanh(x[i] * (i + 0.5)) * np.exp(-0.15 * x[i]**2)
+            
+        # Modified multi-scale sinusoidal landscape with diminishing amplitude
+        multi_scale = 0.0
+        for k in range(1, min(5, self.dim + 1)):
+            multi_scale += (1.0 / k**1.5) * np.sin(k * np.pi * x / 2.5).sum() + 0.2 * np.cos(k * np.pi * x / 3.5).sum()
+            
+        # Enhanced asymmetric barrier regions with exponential decay
+        barriers = 0.0
+        for i in range(self.dim):
+            barriers += np.exp(1.5 * np.abs(x[i]) - 0.8) + 0.25 * np.sin(4.5 * x[i])
+            
+        return f1 + 0.6 * attraction + 0.35 * coupling + 0.35 * noise + 0.25 * grad_mod + 0.45 * multi_scale + 0.55 * barriers",,10,"The landscape 'ChaoticGradientBenchmark' had manhattan distance (fitness) 2.603. Lower is better.
+disp.ratio_mean_02: error 0.831
+ela_distr.skewness: error 0.010
+ela_meta.lin_simple.adj_r2: error -0.585
+ela_meta.lin_simple.intercept: error -0.001
+ela_meta.lin_simple.coef.max: error -0.284
+ela_meta.quad_simple.adj_r2: error -0.201
+ic.eps_ratio: error -0.049
+ic.eps_s: error -0.075
+nbc.nb_fitness.cor: error -0.144
+ela_level.mmce_qda_25: error 0.355
+ela_level.lda_qda_25: error -0.068
+",,['ec60e18e-0bd7-41ff-bcc4-99b79811876e'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 1.099, 'ela_distr.skewness': 0.7458, 'ela_meta.lin_simple.adj_r2': 0.0003, 'ela_meta.lin_simple.intercept': 0.3898, 'ela_meta.lin_simple.coef.max': 0.0021, 'ela_meta.quad_simple.adj_r2': 0.7982, 'ic.eps_ratio': -1.9169, 'ic.eps_s': -1.3363, 'nbc.nb_fitness.cor': -0.5814, 'ela_level.mmce_qda_25': 0.2212, 'ela_level.lda_qda_25': 1.1302}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.037, 'ela_distr.skewness': 0.1454, 'ela_meta.lin_simple.adj_r2': 0.6073, 'ela_meta.lin_simple.intercept': 0.4046, 'ela_meta.lin_simple.coef.max': 0.2966, 'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.8648, 'ic.eps_s': 0.6328, 'nbc.nb_fitness.cor': 0.2802, 'ela_level.mmce_qda_25': 0.3976, 'ela_level.lda_qda_25': 0.229}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.8683, 'ela_distr.skewness': 0.1554, 'ela_meta.lin_simple.adj_r2': 0.0227, 'ela_meta.lin_simple.intercept': 0.404, 'ela_meta.lin_simple.coef.max': 0.0129, 'ela_meta.quad_simple.adj_r2': 0.7993, 'ic.eps_ratio': 0.8156, 'ic.eps_s': 0.5574, 'nbc.nb_fitness.cor': 0.136, 'ela_level.mmce_qda_25': 0.753, 'ela_level.lda_qda_25': 0.1606}, 'Min-max distances': {'disp.ratio_mean_02': 0.8312927844574443, 'ela_distr.skewness': 0.010058170817795392, 'ela_meta.lin_simple.adj_r2': -0.5846096240425885, 'ela_meta.lin_simple.intercept': -0.00060649633289106, 'ela_meta.lin_simple.coef.max': -0.2836684450627688, 'ela_meta.quad_simple.adj_r2': -0.20067075125808276, 'ic.eps_ratio': -0.04917257683215148, 'ic.eps_s': -0.07540983606557383, 'nbc.nb_fitness.cor': -0.14415697902193783, 'ela_level.mmce_qda_25': 0.35543260898261864, 'ela_level.lda_qda_25': -0.06837435568115341}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.8312927844574443, 'ela_distr.skewness': 0.010058170817795392, 'ela_meta.lin_simple.adj_r2': 0.5846096240425885, 'ela_meta.lin_simple.intercept': 0.00060649633289106, 'ela_meta.lin_simple.coef.max': 0.2836684450627688, 'ela_meta.quad_simple.adj_r2': 0.20067075125808276, 'ic.eps_ratio': 0.04917257683215148, 'ic.eps_s': 0.07540983606557383, 'nbc.nb_fitness.cor': 0.14415697902193783, 'ela_level.mmce_qda_25': 0.35543260898261864, 'ela_level.lda_qda_25': 0.06837435568115341}, 'Raw manhattan distance (min-max normalized)': 2.6034526285550057, 'Penalized, niche distance': 8.302807360200331, 'Niche radius': 0.9566533333333334}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim10,fid1,(2E4),exp-11-30_173733-f1_(2E4)_seed1316,med2
+41f8313d-d42d-4941-b933-35699e817f3a,2.6038943863934585,PolynomialChaoticGradientLandscape,"A multimodal optimization landscape combining polynomial potentials, chaotic logistic maps, and dynamic gradient modulation to create a highly irregular, non-smooth search space with varying curvature and abrupt changes in fitness landscape characteristics.","import numpy as np
+
+class PolynomialChaoticGradientLandscape:
+    def __init__(self, dim):
+        self.dim = dim
+        # Initialize polynomial coefficients for each dimension
+        self.poly_degrees = np.random.randint(3, 7, dim)
+        self.poly_coeffs = np.random.uniform(-2.0, 2.0, (dim, 4))
+        # Initialize chaotic logistic map parameters
+        self.logistic_r = np.random.uniform(3.5, 4.0, dim)
+        self.logistic_x = np.random.uniform(0.1, 0.9, dim)
+        # Initialize gradient modulation factors
+        self.grad_modulation = np.random.uniform(0.5, 2.0, dim)
+        # Initialize dynamic scaling factors
+        self.scaling_factors = np.random.uniform(0.1, 1.0, dim)
+        # Initialize coupling weights between dimensions
+        self.coupling_weights = np.random.uniform(-0.3, 0.3, (dim, dim))
+        
+    def f(self, x):
+        # Scale input to [-5, 5] domain
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Compute polynomial components
+        poly_terms = np.zeros(self.dim)
+        for j in range(self.dim):
+            power = self.poly_degrees[j]
+            for i in range(4):
+                poly_terms[j] += self.poly_coeffs[j, i] * (x[j] ** (power - i))
+        
+        # Compute chaotic logistic map components
+        logistic_terms = np.zeros(self.dim)
+        for j in range(self.dim):
+            # Update logistic map
+            self.logistic_x[j] = self.logistic_r[j] * self.logistic_x[j] * (1.0 - self.logistic_x[j])
+            logistic_terms[j] = self.logistic_x[j]
+        
+        # Compute gradient modulation terms
+        grad_terms = np.zeros(self.dim)
+        for j in range(self.dim):
+            grad_terms[j] = self.grad_modulation[j] * np.sin(x[j]) * np.cos(x[j])
+        
+        # Compute dynamic scaling terms
+        scale_terms = np.zeros(self.dim)
+        for j in range(self.dim):
+            scale_terms[j] = self.scaling_factors[j] * (x[j]**2 + 1.0)
+        
+        # Compute cross-dimensional coupling terms
+        coupling_terms = np.zeros(self.dim)
+        for i in range(self.dim):
+            for j in range(self.dim):
+                if i != j:
+                    coupling_terms[i] += self.coupling_weights[i, j] * x[j]
+        
+        # Combine all components with appropriate weights
+        total = 0.0
+        for j in range(self.dim):
+            total += (poly_terms[j] * logistic_terms[j] + 
+                     grad_terms[j] * scale_terms[j] + 
+                     coupling_terms[j])
+        
+        return total",,71,"The landscape 'PolynomialChaoticGradientLandscape' had manhattan distance (fitness) 2.604. Lower is better.
+disp.ratio_mean_02: error 0.639
+ela_distr.skewness: error -0.041
+ela_meta.lin_simple.adj_r2: error -0.543
+ela_meta.lin_simple.intercept: error 0.202
+ela_meta.lin_simple.coef.max: error -0.214
+ela_meta.quad_simple.adj_r2: error -0.303
+ic.eps_ratio: error -0.092
+ic.eps_s: error -0.010
+nbc.nb_fitness.cor: error -0.242
+ela_level.mmce_qda_25: error 0.275
+ela_level.lda_qda_25: error -0.044
+",,['7b0d3316-1e34-40b8-b09b-0c66cac7dedd'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 0.9906, 'ela_distr.skewness': -1.1368, 'ela_meta.lin_simple.adj_r2': 0.0429, 'ela_meta.lin_simple.intercept': 0.5834, 'ela_meta.lin_simple.coef.max': 0.0077, 'ela_meta.quad_simple.adj_r2': 0.6952, 'ic.eps_ratio': -2.037, 'ic.eps_s': -1.2563, 'nbc.nb_fitness.cor': -0.6381, 'ela_level.mmce_qda_25': 0.2, 'ela_level.lda_qda_25': 1.25}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.037, 'ela_distr.skewness': 0.1454, 'ela_meta.lin_simple.adj_r2': 0.6073, 'ela_meta.lin_simple.intercept': 0.4046, 'ela_meta.lin_simple.coef.max': 0.2966, 'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.8648, 'ic.eps_s': 0.6328, 'nbc.nb_fitness.cor': 0.2802, 'ela_level.mmce_qda_25': 0.3976, 'ela_level.lda_qda_25': 0.229}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.6756, 'ela_distr.skewness': 0.1048, 'ela_meta.lin_simple.adj_r2': 0.0644, 'ela_meta.lin_simple.intercept': 0.6063, 'ela_meta.lin_simple.coef.max': 0.0826, 'ela_meta.quad_simple.adj_r2': 0.6968, 'ic.eps_ratio': 0.773, 'ic.eps_s': 0.623, 'nbc.nb_fitness.cor': 0.0385, 'ela_level.mmce_qda_25': 0.673, 'ela_level.lda_qda_25': 0.1849}, 'Min-max distances': {'disp.ratio_mean_02': 0.6386391220363945, 'ela_distr.skewness': -0.040631796474124765, 'ela_meta.lin_simple.adj_r2': -0.5429812661525121, 'ela_meta.lin_simple.intercept': 0.2016967496985857, 'ela_meta.lin_simple.coef.max': -0.21395488470780072, 'ela_meta.quad_simple.adj_r2': -0.3031564153867823, 'ic.eps_ratio': -0.09172576832151313, 'ic.eps_s': -0.009836065573770814, 'nbc.nb_fitness.cor': -0.24171992358391314, 'ela_level.mmce_qda_25': 0.27545272668961507, 'ela_level.lda_qda_25': -0.04409966776844598}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.6386391220363945, 'ela_distr.skewness': 0.040631796474124765, 'ela_meta.lin_simple.adj_r2': 0.5429812661525121, 'ela_meta.lin_simple.intercept': 0.2016967496985857, 'ela_meta.lin_simple.coef.max': 0.21395488470780072, 'ela_meta.quad_simple.adj_r2': 0.3031564153867823, 'ic.eps_ratio': 0.09172576832151313, 'ic.eps_s': 0.009836065573770814, 'nbc.nb_fitness.cor': 0.24171992358391314, 'ela_level.mmce_qda_25': 0.27545272668961507, 'ela_level.lda_qda_25': 0.04409966776844598}, 'Raw manhattan distance (min-max normalized)': 2.6038943863934585, 'Penalized, niche distance': 10.415577545573834, 'Niche radius': 0.3125466666666667}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim10,fid1,(2E4),exp-11-25_033403-f1_(2E4)_seed1313,med3
+1732bcbe-c94a-46a6-b60a-0c43a6480b24,7.104748920089381,ChaoticNeuralBenchmark,"A highly complex multimodal optimization landscape combining chaotic neural dynamics, quantum fractal potentials, stochastic coupling, and high-order harmonic interference with enhanced ergodicity, spectral density modulation, and additional fractal coupling terms to create a significantly more challenging benchmark with enhanced ruggedness and multiple competing optima.","import numpy as np
+
+class ChaoticNeuralBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        # Initialize chaotic neural network parameters
+        self.weights = np.random.uniform(-2.0, 2.0, (dim, dim))
+        self.biases = np.random.uniform(-1.0, 1.0, dim)
+        self.time_varying_params = np.random.uniform(0.1, 1.0, dim)
+        self.attractor_states = np.random.uniform(-3.0, 3.0, (dim, 5))
+        self.recurrence_strength = np.random.uniform(0.5, 2.0, dim)
+        # Add new parameters for improved landscape complexity
+        self.frequency_modulation = np.random.uniform(0.5, 5.0, dim)
+        self.amplitude_modulation = np.random.uniform(0.1, 3.0, dim)
+        self.phase_shift = np.random.uniform(0, 4*np.pi, dim)
+        # Quantum-inspired parameters
+        self.quantum_coeff = np.random.uniform(0.1, 1.2, dim)
+        self.fractal_exponent = np.random.uniform(1.5, 4.0, dim)
+        self.harmonic_order = np.random.randint(3, 15, dim)
+        # Additional chaotic coupling parameters
+        self.coupling_strength = np.random.uniform(0.01, 1.0, (dim, dim))
+        self.coupling_phase = np.random.uniform(0, 4*np.pi, (dim, dim))
+        # New enhanced parameters for better landscape control
+        self.interference_modulation = np.random.uniform(1.0, 3.0, dim)
+        self.stochastic_amplitude = np.random.uniform(0.1, 1.0, dim)
+        self.energy_damping = np.random.uniform(0.8, 0.999, dim)
+        # Additional high-order chaotic parameters
+        self.chaos_order = np.random.randint(5, 20, dim)
+        self.fractal_scale = np.random.uniform(0.1, 2.0, dim)
+        self.quantum_phase = np.random.uniform(0, 3*np.pi, dim)
+        self.stochastic_frequency = np.random.uniform(0.5, 3.0, dim)
+        # Enhanced parameters for better fitness performance
+        self.nonlinearity_strength = np.random.uniform(1.0, 5.0, dim)
+        self.resonance_frequency = np.random.uniform(0.1, 2.0, dim)
+        self.coupling_decay = np.random.uniform(0.01, 0.5, (dim, dim))
+        self.modulation_depth = np.random.uniform(0.5, 2.0, dim)
+        # Additional chaotic complexity parameters
+        self.ergodic_coeff = np.random.uniform(0.01, 0.3, dim)
+        self.dissipation_rate = np.random.uniform(0.001, 0.05, dim)
+        self.spectral_density = np.random.uniform(0.1, 2.0, dim)
+        self.coupling_magnitude = np.random.uniform(0.5, 3.0, (dim, dim))
+        self.frequency_shift = np.random.uniform(-1.0, 1.0, dim)
+        self.harmonic_amplitude = np.random.uniform(0.1, 2.0, dim)
+        self.fractal_density = np.random.uniform(0.5, 3.0, dim)
+        self.quantum_entropy = np.random.uniform(0.01, 0.2, dim)
+        self.stochastic_decay = np.random.uniform(0.9, 0.999, dim)
+        # High-order coupling and interference terms
+        self.high_order_coupling = np.random.uniform(0.01, 0.5, (dim, dim, dim))
+        self.interference_frequency = np.random.uniform(1.0, 5.0, (dim, dim))
+        self.fractal_multiplier = np.random.uniform(0.5, 2.5, dim)
+        # Enhanced spectral and ergodic parameters
+        self.spectral_modulation = np.random.uniform(0.5, 2.0, dim)
+        self.ergodic_shift = np.random.uniform(-0.1, 0.1, dim)
+        self.fractal_coupling = np.random.uniform(0.1, 1.0, (dim, dim))
+        self.harmonic_mixing = np.random.uniform(0.1, 0.5, dim)
+        self.stochastic_phase = np.random.uniform(0, 2*np.pi, dim)
+        self.energy_gradient = np.random.uniform(0.01, 0.2, dim)
+        # Additional multi-scale fractal terms
+        self.multi_scale_exponent = np.random.uniform(1.0, 3.0, dim)
+        self.scale_factor = np.random.uniform(0.1, 1.0, dim)
+        self.fractal_roughness = np.random.uniform(0.5, 2.0, dim)
+        # Enhanced coupling with additional phase and amplitude terms
+        self.phase_coupling = np.random.uniform(0.1, 2.0, (dim, dim))
+        self.amplitude_coupling = np.random.uniform(0.01, 0.5, (dim, dim))
+        self.coupling_frequency = np.random.uniform(0.5, 3.0, (dim, dim))
+        
+    def f(self, x):
+        # Scale input to [-5, 5] domain
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Initialize chaotic neural dynamics
+        state = np.zeros(self.dim)
+        energy = 0.0
+        
+        # Simulate chaotic dynamics over time steps with enhanced complexity
+        for t in range(300):
+            # Update neural states with recurrent connections and time-varying parameters
+            new_state = np.tanh(np.dot(self.weights, state) + self.biases)
+            
+            # Apply time-varying modulation with frequency and amplitude
+            for i in range(self.dim):
+                new_state[i] *= (1.0 + self.amplitude_modulation[i] * 
+                               np.sin(self.frequency_modulation[i] * t + self.phase_shift[i]))
+            
+            # Add recurrent feedback with dynamic strength and energy damping
+            state = (1.0 - self.recurrence_strength) * state + self.recurrence_strength * new_state
+            state *= self.energy_damping
+            
+            # Accumulate energy based on state deviation from attractors
+            if t > 150:  # Only accumulate after longer transient period
+                for i in range(self.dim):
+                    # Calculate distance to nearest attractor state
+                    distances = [np.linalg.norm(state[i] - attractor) for attractor in self.attractor_states[i]]
+                    min_distance = min(distances)
+                    energy += min_distance**2
+        
+        # Add basin of attraction terms with modified sigmoidal functions and quantum interference
+        basin_terms = 0.0
+        for i in range(self.dim):
+            # Create multiple local minima using modified sigmoidal basin functions
+            basin_term = 0.0
+            for j in range(5):
+                center = self.attractor_states[i, j]
+                width = np.random.uniform(0.5, 3.0)
+                # Modified sigmoid with exponential scaling and quantum interference
+                sigmoid_component = 1.0 / (1.0 + np.exp(-width * (x[i] - center)))
+                quantum_component = np.sin(self.quantum_coeff[i] * (x[i] - center)) * \
+                                  np.exp(-0.5 * ((x[i] - center) / (width * 0.5))**2)
+                basin_term += sigmoid_component * quantum_component
+            basin_terms += basin_term
+            
+        # Add coupling between dimensions with chaotic interaction and fractal harmonic terms
+        coupling_terms = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                # Chaotic coupling based on distance and time-varying parameters
+                dist = np.abs(x[i] - x[j])
+                # Enhanced coupling with phase modulation and fractal scaling
+                coupling = np.sin(dist * self.time_varying_params[i]) * \
+                          np.cos(dist * self.time_varying_params[j]) * \
+                          np.exp(-0.1 * dist) * \
+                          (1.0 + 0.2 * np.sin(self.fractal_exponent[i] * dist)) * \
+                          (1.0 + 0.2 * np.cos(self.fractal_exponent[j] * dist))
+                coupling_terms += coupling
+                
+        # Add chaotic modulation with exponential decay and additional harmonic terms
+        chaos_modulation = 0.0
+        for i in range(self.dim):
+            # Create chaotic behavior using logistic map-like dynamics with harmonic components
+            base_term = np.sin(x[i])**2 + np.cos(x[i])**2
+            harmonic_term = 0.0
+            for k in range(1, self.harmonic_order[i]+1):
+                harmonic_term += (1.0/k) * np.sin(k * x[i]) * np.cos(k * x[i])
+            chaos_modulation += base_term + 0.6 * harmonic_term
+            
+        # Add quantum-inspired fractal potential terms with enhanced interference
+        fractal_terms = 0.0
+        for i in range(self.dim):
+            # Fractal potential with multiple scaling factors and stochastic modulation
+            fractal_potential = 0.0
+            for k in range(1, 12):
+                scale = 1.0 / (k**self.fractal_exponent[i])
+                fractal_potential += scale * np.sin(scale * x[i]) * np.cos(scale * x[i])
+            # Add stochastic modulation to increase complexity
+            fractal_terms += fractal_potential * (1.0 + self.stochastic_amplitude[i] * np.random.uniform(-1, 1))
+            
+        # Combine all components with adaptive weights and enhanced quantum interference
+        total = 0.2 * energy/150.0 + 0.35 * basin_terms + 0.25 * coupling_terms + 0.15 * chaos_modulation + 0.05 * fractal_terms
+        
+        # Add quantum interference term to enhance landscape complexity
+        quantum_interference = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                interference = np.sin(self.quantum_coeff[i] * (x[i] - x[j])) * \
+                              np.cos(self.quantum_coeff[j] * (x[i] - x[j]))
+                quantum_interference += interference
+        
+        total += 0.05 * quantum_interference
+        
+        # Add high-order fractal and stochastic components for increased complexity
+        high_order_terms = 0.0
+        for i in range(self.dim):
+            # Add higher order polynomial terms with enhanced nonlinearity
+            poly_term = 0.0
+            for k in range(1, self.chaos_order[i] + 1):
+                poly_term += (x[i]**k) / (k * self.fractal_scale[i])
+            high_order_terms += poly_term
+            
+        total += 0.03 * high_order_terms
+        
+        # Add enhanced multimodal components for better optimization challenge
+        multimodal_terms = 0.0
+        for i in range(self.dim):
+            # Enhanced multimodal terms with resonance and modulation
+            modulated_term = 0.0
+            for k in range(1, 8):
+                freq = self.resonance_frequency[i] * k
+                amp = self.modulation_depth[i] / (k**2)
+                modulated_term += amp * np.sin(freq * x[i]) * np.cos(freq * x[i])
+            multimodal_terms += modulated_term
+            
+        total += 0.05 * multimodal_terms
+        
+        # Add high-order coupling terms for additional complexity
+        high_order_coupling = 0.0
+        for i in range(self.dim):
+            for j in range(self.dim):
+                for k in range(self.dim):
+                    if i != j and j != k:
+                        coupling_val = self.high_order_coupling[i, j, k] * np.sin(x[i] + x[j] - x[k])
+                        high_order_coupling += coupling_val
+                        
+        total += 0.02 * high_order_coupling
+        
+        # Add spectral density and fractal interference terms
+        spectral_terms = 0.0
+        for i in range(self.dim):
+            spectral_term = 0.0
+            for k in range(1, 10):
+                spectral_term += (self.spectral_density[i] / k) * np.sin(k * x[i]) * np.cos(k * x[i])
+            spectral_terms += spectral_term
+            
+        total += 0.02 * spectral_terms
+        
+        # Add chaotic ergodic and dissipation components
+        ergodic_terms = 0.0
+        for i in range(self.dim):
+            ergodic_term = self.ergodic_coeff[i] * np.exp(-self.dissipation_rate[i] * x[i]**2)
+            ergodic_terms += ergodic_term
+            
+        total += 0.01 * ergodic_terms
+        
+        # Add enhanced multi-scale fractal terms
+        multi_scale_terms = 0.0
+        for i in range(self.dim):
+            scale_term = 0.0
+            for k in range(1, 6):
+                scale_factor = self.scale_factor[i] * (k**self.multi_scale_exponent[i])
+                scale_term += np.sin(scale_factor * x[i]) * np.cos(scale_factor * x[i])
+            multi_scale_terms += scale_term
+            
+        total += 0.02 * multi_scale_terms
+        
+        # Add enhanced fractal coupling terms
+        fractal_coupling_terms = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                coupling_val = self.fractal_coupling[i, j] * np.sin(self.fractal_density[i] * (x[i] - x[j]))
+                fractal_coupling_terms += coupling_val
+                
+        total += 0.03 * fractal_coupling_terms
+        
+        # Add enhanced harmonic mixing terms
+        harmonic_mixing_terms = 0.0
+        for i in range(self.dim):
+            mixing_term = 0.0
+            for k in range(1, 6):
+                mixing_term += self.harmonic_mixing[i] * np.sin(k * x[i]) * np.cos(k * x[i])
+            harmonic_mixing_terms += mixing_term
+            
+        total += 0.02 * harmonic_mixing_terms
+        
+        # Add enhanced phase coupling terms
+        phase_coupling_terms = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                phase_val = self.phase_coupling[i, j] * np.sin(x[i] + x[j] + self.stochastic_phase[i])
+                phase_coupling_terms += phase_val
+                
+        total += 0.01 * phase_coupling_terms
+        
+        # Add enhanced amplitude coupling terms
+        amplitude_coupling_terms = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                amp_val = self.amplitude_coupling[i, j] * np.sin(x[i] * x[j])
+                amplitude_coupling_terms += amp_val
+                
+        total += 0.01 * amplitude_coupling_terms
+        
+        return total",,37,"The landscape 'ChaoticNeuralBenchmark' had manhattan distance (fitness) 7.105. Lower is better.
+disp.ratio_mean_02: error 0.966
+ela_distr.skewness: error -0.605
+ela_meta.lin_simple.adj_r2: error -0.579
+ela_meta.lin_simple.intercept: error 0.607
+ela_meta.lin_simple.coef.max: error -0.302
+ela_meta.quad_simple.adj_r2: error -0.978
+ic.eps_ratio: error -0.716
+ic.eps_s: error -1.321
+nbc.nb_fitness.cor: error 0.733
+ela_level.mmce_qda_25: error 0.202
+ela_level.lda_qda_25: error -0.097
+",,['9ef07dcf-6644-4871-9033-876b31a2cebb'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 1.1744, 'ela_distr.skewness': -22.1055, 'ela_meta.lin_simple.adj_r2': 0.0064, 'ela_meta.lin_simple.intercept': 0.9714, 'ela_meta.lin_simple.coef.max': 0.0006, 'ela_meta.quad_simple.adj_r2': 0.0166, 'ic.eps_ratio': -3.7988, 'ic.eps_s': -2.8579, 'nbc.nb_fitness.cor': -0.071, 'ela_level.mmce_qda_25': 0.1804, 'ela_level.lda_qda_25': 0.9911}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.037, 'ela_distr.skewness': 0.1454, 'ela_meta.lin_simple.adj_r2': 0.6073, 'ela_meta.lin_simple.intercept': 0.4046, 'ela_meta.lin_simple.coef.max': 0.2966, 'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.8648, 'ic.eps_s': 0.6328, 'nbc.nb_fitness.cor': 0.2802, 'ela_level.mmce_qda_25': 0.3976, 'ela_level.lda_qda_25': 0.229}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 1.0025, 'ela_distr.skewness': -0.4598, 'ela_meta.lin_simple.adj_r2': 0.0287, 'ela_meta.lin_simple.intercept': 1.0119, 'ela_meta.lin_simple.coef.max': -0.005, 'ela_meta.quad_simple.adj_r2': 0.0219, 'ic.eps_ratio': 0.1489, 'ic.eps_s': -0.6885, 'nbc.nb_fitness.cor': 1.0134, 'ela_level.mmce_qda_25': 0.5991, 'ela_level.lda_qda_25': 0.1324}, 'Min-max distances': {'disp.ratio_mean_02': 0.9655067666481068, 'ela_distr.skewness': -0.6052209639866676, 'ela_meta.lin_simple.adj_r2': -0.5786357286550149, 'ela_meta.lin_simple.intercept': 0.607285456816403, 'ela_meta.lin_simple.coef.max': -0.3016183172196946, 'ela_meta.quad_simple.adj_r2': -0.9781053576022337, 'ic.eps_ratio': -0.7158392434988178, 'ic.eps_s': -1.3213114754098356, 'nbc.nb_fitness.cor': 0.7331635280216382, 'ela_level.mmce_qda_25': 0.20150906192815876, 'ela_level.lda_qda_25': -0.09655302030281065}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.9655067666481068, 'ela_distr.skewness': 0.6052209639866676, 'ela_meta.lin_simple.adj_r2': 0.5786357286550149, 'ela_meta.lin_simple.intercept': 0.607285456816403, 'ela_meta.lin_simple.coef.max': 0.3016183172196946, 'ela_meta.quad_simple.adj_r2': 0.9781053576022337, 'ic.eps_ratio': 0.7158392434988178, 'ic.eps_s': 1.3213114754098356, 'nbc.nb_fitness.cor': 0.7331635280216382, 'ela_level.mmce_qda_25': 0.20150906192815876, 'ela_level.lda_qda_25': 0.09655302030281065}, 'Raw manhattan distance (min-max normalized)': 7.104748920089381, 'Penalized, niche distance': 7.104748920089381, 'Niche radius': 2.10954}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim10,fid1,(2E4),exp-11-25_033403-f1_(2E4)_seed1313,worst1
+1d34bfd0-1b01-49af-9a9e-0be310c1207c,7.3947474269766555,QuantumNeuralFractalBenchmark,"A highly complex hybrid optimization landscape combining quantum interference, neural networks, fractal geometry, chaos theory, and topological constraints with enhanced multi-scale coupling, hyperchaotic dynamics, and adaptive fractal conditioning for improved algorithmic challenge.","import numpy as np
+
+class QuantumNeuralFractalBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        
+        # Quantum interference parameters with Klein bottle topology
+        self.quantum_phases = np.random.rand(dim) * 2.0 * np.pi
+        self.quantum_amplitudes = np.random.rand(dim) * 12.0 + 5.0
+        self.quantum_frequencies = np.random.rand(dim) * 15.0 + 8.0
+        
+        # Neural network-inspired radial basis functions with hyperchaotic centers
+        self.nn_centers = np.random.uniform(-4.9, 4.9, (dim, dim))
+        self.nn_weights = np.random.rand(dim, dim) * 5.0 - 2.5
+        self.nn_widths = np.random.uniform(0.1, 3.0, dim)
+        
+        # Fractal gradient field with Klein bottle embedding
+        self.fractal_exponents = np.random.uniform(4.0, 9.0, dim) + 2.0
+        self.fractal_offsets = np.random.uniform(-4.0, 4.0, dim)
+        self.fractal_scaling = np.random.rand(dim) * 8.0 + 3.0
+        
+        # Multi-scale coupling coefficients with hyperchaotic modulation
+        self.coupling_scales = np.random.rand(dim, dim) * 10.0 - 5.0
+        self.coupling_exponents = np.random.rand(dim, dim) * 8.0 + 5.0
+        
+        # Chaos modulation parameters with hyperchaotic attractor dynamics
+        self.chaos_params = np.random.rand(dim) * 5.0 + 2.0
+        self.hyperchaos_coefficients = np.random.rand(dim, 4) * 2.0 + 1.0
+        
+        # Adaptive scaling and modulation parameters with topological constraints
+        self.adaptive_scales = np.random.rand(dim) * 8.0 + 4.0
+        self.modulation_strengths = np.random.rand(dim) * 8.0 + 5.0
+        
+        # Klein bottle embedding parameters for topological complexity
+        self.klein_bottle_params = np.random.rand(dim, 4) * np.pi * 2
+        
+        # Additional high-order fractal and chaotic components
+        self.high_order_exponents = np.random.uniform(6.0, 12.0, dim)
+        self.fractal_noise_amplitudes = np.random.rand(dim) * 3.0 + 1.0
+        
+    def f(self, x):
+        # Ensure x is within bounds
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Quantum interference component with phase modulation and adaptive scaling
+        quantum_term = 0.0
+        for i in range(self.dim):
+            phase_sum = 0.0
+            for j in range(self.dim):
+                if i != j:
+                    phase_sum += self.coupling_scales[i, j] * np.sin(self.quantum_frequencies[j] * x[j])
+            quantum_term += self.quantum_amplitudes[i] * np.sin(self.quantum_frequencies[i] * x[i] + phase_sum + self.quantum_phases[i]) * self.adaptive_scales[i]
+        
+        # Neural network inspired radial basis functions with weighted connections
+        nn_term = 0.0
+        for i in range(self.dim):
+            rb_sum = 0.0
+            for j in range(self.dim):
+                diff = x[j] - self.nn_centers[i, j]
+                gaussian = np.exp(-0.5 * (diff / self.nn_widths[i])**2)
+                rb_sum += gaussian * self.nn_weights[i, j]
+            nn_term += rb_sum
+        
+        # Fractal gradient field with multi-scale scaling and adaptive modulation
+        fractal_term = 0.0
+        for i in range(self.dim):
+            scaled_x = (x[i] - self.fractal_offsets[i]) * self.fractal_scaling[i]
+            if scaled_x >= 0:
+                fractal_term += np.power(scaled_x, self.fractal_exponents[i])
+            else:
+                fractal_term += -np.power(-scaled_x, self.fractal_exponents[i]) * 0.4
+        
+        # Multi-scale coupling with chaotic modulation and adaptive weights
+        coupling_term = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                coupling = self.coupling_scales[i, j] * np.sin(x[i] * x[j]) * np.cos(x[i] + x[j])
+                coupling += self.coupling_exponents[i, j] * np.exp(-0.5 * ((x[i] - x[j])**2) / (self.nn_widths[i] * self.nn_widths[j]))
+                coupling *= self.modulation_strengths[i] * self.modulation_strengths[j]
+                coupling_term += coupling
+        
+        # Chaos modulation effect on fitness landscape with enhanced sensitivity
+        chaos_modulation = 0.0
+        for i in range(self.dim):
+            chaos_modulation += np.sin(self.chaos_params[i] * x[i]) * np.cos(self.chaos_params[i] * x[i]**2) * self.modulation_strengths[i]
+        
+        # Hyperchaotic attractor dynamics for additional complexity
+        hyperchaos_term = 0.0
+        for i in range(self.dim):
+            h1 = self.hyperchaos_coefficients[i, 0] * np.sin(x[i])
+            h2 = self.hyperchaos_coefficients[i, 1] * np.cos(x[i]**2)
+            h3 = self.hyperchaos_coefficients[i, 2] * np.tan(x[i]**3)
+            h4 = self.hyperchaos_coefficients[i, 3] * np.log(np.abs(x[i]) + 1)
+            hyperchaos_term += h1 + h2 + h3 + h4
+        
+        # Klein bottle embedding for topological complexity
+        klein_bottle_term = 0.0
+        for i in range(self.dim):
+            u = self.klein_bottle_params[i, 0]
+            v = self.klein_bottle_params[i, 1]
+            w = self.klein_bottle_params[i, 2]
+            z = self.klein_bottle_params[i, 3]
+            klein_bottle_term += np.sin(u) * np.cos(v) + np.cos(u) * np.sin(v) + np.sin(w) * np.cos(z)
+        
+        # Combined fitness with dynamic weighting and fractal conditioning
+        total = 3.0 * quantum_term + 4.0 * nn_term + 2.5 * fractal_term + 2.0 * coupling_term + 1.5 * chaos_modulation + 1.0 * hyperchaos_term + 0.7 * klein_bottle_term
+        
+        # Fractal conditioning terms for increased complexity with adaptive exponents
+        fractal_conditioning = np.sum(np.abs(x)**6.0) * 0.7 + np.sum(np.sin(x)**7) * 0.5 + np.sum(np.cos(x)**7) * 0.4
+        
+        # Add adaptive noise and enhanced nonlinearity for better fitness score
+        adaptive_noise = np.sum(np.sin(x**6) * np.cos(x)) * 0.2
+        enhanced_nonlinearity = np.sum(np.abs(x)**(self.dim/2 + 5)) * 0.1
+        
+        # Add additional complexity with higher-order terms and improved modulation
+        high_order_term = np.sum(np.sin(x**5) * np.cos(x**4)) * 0.15
+        modulated_nonlinearity = np.sum((x**3 + x**4)**2) * 0.08
+        
+        # High-order fractal noise components
+        high_order_fractal = 0.0
+        for i in range(self.dim):
+            high_order_fractal += self.fractal_noise_amplitudes[i] * np.sin(self.high_order_exponents[i] * x[i]) * np.cos(self.high_order_exponents[i] * x[i]**2)
+        
+        return total + fractal_conditioning + adaptive_noise + enhanced_nonlinearity + high_order_term + modulated_nonlinearity + high_order_fractal",,71,"The landscape 'QuantumNeuralFractalBenchmark' had manhattan distance (fitness) 7.395. Lower is better.
+disp.ratio_mean_02: error 0.758
+ela_distr.skewness: error -0.611
+ela_meta.lin_simple.adj_r2: error -0.581
+ela_meta.lin_simple.intercept: error 0.620
+ela_meta.lin_simple.coef.max: error -0.305
+ela_meta.quad_simple.adj_r2: error -0.982
+ic.eps_ratio: error -1.099
+ic.eps_s: error -1.485
+nbc.nb_fitness.cor: error 0.769
+ela_level.mmce_qda_25: error -0.176
+ela_level.lda_qda_25: error 0.010
+",,['38aca886-7bf8-44c4-b238-d4687bad130c'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 1.0575, 'ela_distr.skewness': -22.3093, 'ela_meta.lin_simple.adj_r2': 0.0043, 'ela_meta.lin_simple.intercept': 0.9834, 'ela_meta.lin_simple.coef.max': 0.0004, 'ela_meta.quad_simple.adj_r2': 0.0126, 'ic.eps_ratio': -4.8799, 'ic.eps_s': -3.0581, 'nbc.nb_fitness.cor': -0.0501, 'ela_level.mmce_qda_25': 0.0804, 'ela_level.lda_qda_25': 1.5174}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.037, 'ela_distr.skewness': 0.1454, 'ela_meta.lin_simple.adj_r2': 0.6073, 'ela_meta.lin_simple.intercept': 0.4046, 'ela_meta.lin_simple.coef.max': 0.2966, 'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.8648, 'ic.eps_s': 0.6328, 'nbc.nb_fitness.cor': 0.2802, 'ela_level.mmce_qda_25': 0.3976, 'ela_level.lda_qda_25': 0.229}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.7946, 'ela_distr.skewness': -0.4653, 'ela_meta.lin_simple.adj_r2': 0.0267, 'ela_meta.lin_simple.intercept': 1.0244, 'ela_meta.lin_simple.coef.max': -0.0083, 'ela_meta.quad_simple.adj_r2': 0.0179, 'ic.eps_ratio': -0.234, 'ic.eps_s': -0.8525, 'nbc.nb_fitness.cor': 1.0493, 'ela_level.mmce_qda_25': 0.2218, 'ela_level.lda_qda_25': 0.2391}, 'Min-max distances': {'disp.ratio_mean_02': 0.7576096975380895, 'ela_distr.skewness': -0.6107095456516141, 'ela_meta.lin_simple.adj_r2': -0.5806354027466692, 'ela_meta.lin_simple.intercept': 0.6198483904645844, 'ela_meta.lin_simple.coef.max': -0.304876359274472, 'ela_meta.quad_simple.adj_r2': -0.9820789771304747, 'ic.eps_ratio': -1.0988179669030729, 'ic.eps_s': -1.4852459016393436, 'nbc.nb_fitness.cor': 0.7690857890600653, 'ela_level.mmce_qda_25': -0.1757545337935563, 'ela_level.lda_qda_25': 0.01008486277471271}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.7576096975380895, 'ela_distr.skewness': 0.6107095456516141, 'ela_meta.lin_simple.adj_r2': 0.5806354027466692, 'ela_meta.lin_simple.intercept': 0.6198483904645844, 'ela_meta.lin_simple.coef.max': 0.304876359274472, 'ela_meta.quad_simple.adj_r2': 0.9820789771304747, 'ic.eps_ratio': 1.0988179669030729, 'ic.eps_s': 1.4852459016393436, 'nbc.nb_fitness.cor': 0.7690857890600653, 'ela_level.mmce_qda_25': 0.1757545337935563, 'ela_level.lda_qda_25': 0.01008486277471271}, 'Raw manhattan distance (min-max normalized)': 7.3947474269766555, 'Penalized, niche distance': 14.789494853953311, 'Niche radius': 2.3573600000000003}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim10,fid1,(2E4),exp-11-30_173733-f1_(2E4)_seed1316,worst2
+cf2cf0c1-cea7-4bb7-bcbc-3d50fd27698b,8.055831820001233,QuantumNeuralFractalBenchmark,"A mutated quantum-neural-fractal benchmark with altered coupling weights, modified fractal exponents, and enhanced chaos modulation for increased optimization difficulty.","import numpy as np
+
+class QuantumNeuralFractalBenchmark:
+    def __init__(self, dim):
+        self.dim = dim
+        
+        # Quantum interference parameters with Klein bottle topology
+        self.quantum_phases = np.random.rand(dim) * 2.0 * np.pi
+        self.quantum_amplitudes = np.random.rand(dim) * 8.0 + 3.0
+        self.quantum_frequencies = np.random.rand(dim) * 12.0 + 5.0
+        
+        # Neural network-inspired radial basis functions with hyperchaotic centers
+        self.nn_centers = np.random.uniform(-4.8, 4.8, (dim, dim))
+        self.nn_weights = np.random.rand(dim, dim) * 3.0 - 1.5
+        self.nn_widths = np.random.uniform(0.2, 2.0, dim)
+        
+        # Fractal gradient field with Klein bottle embedding
+        self.fractal_exponents = np.random.uniform(2.0, 6.0, dim) + 0.5  # Slight shift
+        self.fractal_offsets = np.random.uniform(-3.0, 3.0, dim)
+        self.fractal_scaling = np.random.rand(dim) * 5.0 + 2.0
+        
+        # Multi-scale coupling coefficients with hyperchaotic modulation
+        self.coupling_scales = np.random.rand(dim, dim) * 4.0 - 2.0  # Reduced range
+        self.coupling_exponents = np.random.rand(dim, dim) * 3.0 + 1.0  # Different range
+        
+        # Chaos modulation parameters with hyperchaotic attractor dynamics
+        self.chaos_params = np.random.rand(dim) * 2.0 + 0.5  # Reduced
+        self.hyperchaos_coefficients = np.random.rand(dim, 3) * 1.0 + 0.2  # Reduced
+        
+        # Adaptive scaling and modulation parameters with topological constraints
+        self.adaptive_scales = np.random.rand(dim) * 3.0 + 1.0  # Reduced range
+        self.modulation_strengths = np.random.rand(dim) * 4.0 + 1.0  # Reduced
+        
+        # Klein bottle embedding parameters for topological complexity
+        self.klein_bottle_params = np.random.rand(dim, 3) * np.pi * 2
+        
+    def f(self, x):
+        # Ensure x is within bounds
+        x = np.clip(x, -5.0, 5.0)
+        
+        # Quantum interference component with phase modulation and adaptive scaling
+        quantum_term = 0.0
+        for i in range(self.dim):
+            phase_sum = 0.0
+            for j in range(self.dim):
+                if i != j:
+                    phase_sum += self.coupling_scales[i, j] * np.sin(self.quantum_frequencies[j] * x[j])
+            quantum_term += self.quantum_amplitudes[i] * np.sin(self.quantum_frequencies[i] * x[i] + phase_sum + self.quantum_phases[i]) * self.adaptive_scales[i]
+        
+        # Neural network inspired radial basis functions with weighted connections
+        nn_term = 0.0
+        for i in range(self.dim):
+            rb_sum = 0.0
+            for j in range(self.dim):
+                diff = x[j] - self.nn_centers[i, j]
+                gaussian = np.exp(-0.5 * (diff / self.nn_widths[i])**2)
+                rb_sum += gaussian * self.nn_weights[i, j]
+            nn_term += rb_sum
+        
+        # Fractal gradient field with multi-scale scaling and adaptive modulation
+        fractal_term = 0.0
+        for i in range(self.dim):
+            scaled_x = (x[i] - self.fractal_offsets[i]) * self.fractal_scaling[i]
+            if scaled_x >= 0:
+                fractal_term += np.power(scaled_x, self.fractal_exponents[i])
+            else:
+                fractal_term += -np.power(-scaled_x, self.fractal_exponents[i]) * 0.3
+        
+        # Multi-scale coupling with chaotic modulation and adaptive weights
+        coupling_term = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                coupling = self.coupling_scales[i, j] * np.sin(x[i] * x[j]) * np.cos(x[i] + x[j])
+                coupling += self.coupling_exponents[i, j] * np.exp(-0.5 * ((x[i] - x[j])**2) / (self.nn_widths[i] * self.nn_widths[j]))
+                coupling *= self.modulation_strengths[i] * self.modulation_strengths[j]
+                coupling_term += coupling
+        
+        # Chaos modulation effect on fitness landscape with enhanced sensitivity
+        chaos_modulation = 0.0
+        for i in range(self.dim):
+            chaos_modulation += np.sin(self.chaos_params[i] * x[i]) * np.cos(self.chaos_params[i] * x[i]**2) * self.modulation_strengths[i]
+        
+        # Hyperchaotic attractor dynamics for additional complexity
+        hyperchaos_term = 0.0
+        for i in range(self.dim):
+            h1 = self.hyperchaos_coefficients[i, 0] * np.sin(x[i])
+            h2 = self.hyperchaos_coefficients[i, 1] * np.cos(x[i]**2)
+            h3 = self.hyperchaos_coefficients[i, 2] * np.tan(x[i]**3)
+            hyperchaos_term += h1 + h2 + h3
+        
+        # Klein bottle embedding for topological complexity
+        klein_bottle_term = 0.0
+        for i in range(self.dim):
+            u = self.klein_bottle_params[i, 0]
+            v = self.klein_bottle_params[i, 1]
+            w = self.klein_bottle_params[i, 2]
+            klein_bottle_term += np.sin(u) * np.cos(v) + np.cos(u) * np.sin(v) + np.sin(w)
+        
+        # Combined fitness with dynamic weighting and fractal conditioning
+        total = 2.0 * quantum_term + 2.5 * nn_term + 1.8 * fractal_term + 1.6 * coupling_term + 1.0 * chaos_modulation + 0.6 * hyperchaos_term + 0.4 * klein_bottle_term
+        
+        # Fractal conditioning terms for increased complexity with adaptive exponents
+        fractal_conditioning = np.sum(np.abs(x)**4.0) * 0.5 + np.sum(np.sin(x)**5) * 0.3 + np.sum(np.cos(x)**5) * 0.2
+        
+        # Add adaptive noise and enhanced nonlinearity for better fitness score
+        adaptive_noise = np.sum(np.sin(x**4) * np.cos(x)) * 0.1
+        enhanced_nonlinearity = np.sum(np.abs(x)**(self.dim/2 + 2)) * 0.06
+        
+        # Introduce additional nonlinearity and interaction terms for improved challenge
+        interaction_term = 0.0
+        for i in range(self.dim):
+            for j in range(i+1, self.dim):
+                interaction_term += (x[i]**2 + x[j]**2) * np.sin(x[i] * x[j]) * 0.03
+        
+        # Add periodic modulation to enhance deception
+        periodic_modulation = 0.0
+        for i in range(self.dim):
+            periodic_modulation += np.sin(1.5 * np.pi * x[i] / 5.0) * np.cos(2.5 * np.pi * x[i] / 5.0)
+        
+        # Improved fitness scoring with better balance and reduced bias
+        return total + fractal_conditioning + adaptive_noise + enhanced_nonlinearity + interaction_term + periodic_modulation * 0.4 - 0.08 * np.sum(np.abs(x)) - 0.03 * np.sum(x**4)",,73,"The landscape 'QuantumNeuralFractalBenchmark' had manhattan distance (fitness) 8.056. Lower is better.
+disp.ratio_mean_02: error 0.926
+ela_distr.skewness: error -0.628
+ela_meta.lin_simple.adj_r2: error -0.581
+ela_meta.lin_simple.intercept: error 0.628
+ela_meta.lin_simple.coef.max: error -0.305
+ela_meta.quad_simple.adj_r2: error -0.983
+ic.eps_ratio: error -1.014
+ic.eps_s: error -2.190
+nbc.nb_fitness.cor: error 0.771
+ela_level.mmce_qda_25: error -0.011
+ela_level.lda_qda_25: error -0.019
+",,['b5a14f3e-cb87-48be-a37f-c06b68487805'],,"{'Proxy ELA values (no min-max)': {'disp.ratio_mean_02': 1.1523, 'ela_distr.skewness': -22.9535, 'ela_meta.lin_simple.adj_r2': 0.0043, 'ela_meta.lin_simple.intercept': 0.9912, 'ela_meta.lin_simple.coef.max': 0.0004, 'ela_meta.quad_simple.adj_r2': 0.0119, 'ic.eps_ratio': -4.6396, 'ic.eps_s': -3.9189, 'nbc.nb_fitness.cor': -0.0489, 'ela_level.mmce_qda_25': 0.124, 'ela_level.lda_qda_25': 1.3742}, 'Original min-max ELA values': {'disp.ratio_mean_02': 0.037, 'ela_distr.skewness': 0.1454, 'ela_meta.lin_simple.adj_r2': 0.6073, 'ela_meta.lin_simple.intercept': 0.4046, 'ela_meta.lin_simple.coef.max': 0.2966, 'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.8648, 'ic.eps_s': 0.6328, 'nbc.nb_fitness.cor': 0.2802, 'ela_level.mmce_qda_25': 0.3976, 'ela_level.lda_qda_25': 0.229}, 'Proxy min-max ELA values': {'disp.ratio_mean_02': 0.9631, 'ela_distr.skewness': -0.4827, 'ela_meta.lin_simple.adj_r2': 0.0266, 'ela_meta.lin_simple.intercept': 1.0326, 'ela_meta.lin_simple.coef.max': -0.0084, 'ela_meta.quad_simple.adj_r2': 0.0172, 'ic.eps_ratio': -0.1489, 'ic.eps_s': -1.5574, 'nbc.nb_fitness.cor': 1.0513, 'ela_level.mmce_qda_25': 0.3863, 'ela_level.lda_qda_25': 0.2101}, 'Min-max distances': {'disp.ratio_mean_02': 0.9261062558889673, 'ela_distr.skewness': -0.6280528980346785, 'ela_meta.lin_simple.adj_r2': -0.5807051168948281, 'ela_meta.lin_simple.intercept': 0.6279823338709019, 'ela_meta.lin_simple.coef.max': -0.3049794478271732, 'ela_meta.quad_simple.adj_r2': -0.9827816896198408, 'ic.eps_ratio': -1.0137115839243496, 'ic.eps_s': -2.190163934426229, 'nbc.nb_fitness.cor': 0.7711459962410632, 'ela_level.mmce_qda_25': -0.011267606058888435, 'ela_level.lda_qda_25': -0.01893495721431357}, 'Absolute min-max distances': {'disp.ratio_mean_02': 0.9261062558889673, 'ela_distr.skewness': 0.6280528980346785, 'ela_meta.lin_simple.adj_r2': 0.5807051168948281, 'ela_meta.lin_simple.intercept': 0.6279823338709019, 'ela_meta.lin_simple.coef.max': 0.3049794478271732, 'ela_meta.quad_simple.adj_r2': 0.9827816896198408, 'ic.eps_ratio': 1.0137115839243496, 'ic.eps_s': 2.190163934426229, 'nbc.nb_fitness.cor': 0.7711459962410632, 'ela_level.mmce_qda_25': 0.011267606058888435, 'ela_level.lda_qda_25': 0.01893495721431357}, 'Raw manhattan distance (min-max normalized)': 8.055831820001233, 'Penalized, niche distance': 8.055831820001233, 'Niche radius': 3.3970066666666665}","
+        Your task is to design a novel mathematical function to be used as a black-box optimization benchmark landscape.
+
+        Write a Python class with:
+        - an __init__(dim) function receiving the number of dimensions;
+        - a function f(x), where x is a real-valued NumPy array.
+
+        The function will be used as a minimization problem.
+        The function will be evaluated on the domain [-5.0, 5.0]^dim.
+
+        Return only the complete Python class.
+        ",dim10,fid1,(2E4),exp-11-30_173733-f1_(2E4)_seed1316,worst3
