@@ -87,6 +87,7 @@ pandas==3.0.2
 parso==0.8.6
 patsy==1.0.2
 pexpect==4.9.0
+pflacco
 pgmpy==1.1.2
 pillow==12.1.1
 platformdirs==4.9.4
@@ -120,6 +121,7 @@ scikit-base==1.0.1
 scikit-learn==1.8.0
 scipy==1.16.3
 scipy-stubs==1.16.3.3
+seaborn
 semopy==2.3.11
 setgraphviz==1.0.3
 setuptools==80.10.2

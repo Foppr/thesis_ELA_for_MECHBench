@@ -19,7 +19,7 @@ class LLaMEAAnalyzer:
     def __init__(
             self,
             log_dir,
-            aocc_path,
+            aocc_path='results/aoccs',
             save_folder_name="results",
             updated_stats_path='../Folder_Points/500D/by_size/500D/500d_updated_ELA_stats.csv',
             original_stats_path='ela_feature_stats.csv',
