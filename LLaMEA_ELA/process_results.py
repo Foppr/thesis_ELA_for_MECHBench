@@ -16,17 +16,18 @@ import re
 
 
 class LLaMEAAnalyzer:
-    def __init__(self, log_dir,
-                 save_folder_name,
-                 aocc_path,
-                 updated_stats_path='../Folder_Points/500D/by_size/500D/500d_updated_ELA_stats.csv',
-                 original_stats_path='ela_feature_stats.csv'
-                 ):
+    def __init__(
+            self,
+            log_dir,
+            aocc_path,
+            save_folder_name="results",
+            updated_stats_path='../Folder_Points/500D/by_size/500D/500d_updated_ELA_stats.csv',
+            original_stats_path='ela_feature_stats.csv',
+            force_recompute_standings=False,
+    ):
         self.log_dir = log_dir
-        # print(self.log_dir)
         self.save_folder_name = save_folder_name
-        if not os.path.exists(save_folder_name):
-            os.mkdir(save_folder_name)
+        os.makedirs(self.save_folder_name, exist_ok=True)
 
         self.aocc_path = aocc_path
         self.updated_stats_path = updated_stats_path
@@ -43,274 +44,129 @@ class LLaMEAAnalyzer:
             'ic.eps_s',
             'nbc.nb_fitness.cor',
             'ela_level.mmce_qda_25',
-            'ela_level.lda_qda_25'
+            'ela_level.lda_qda_25',
         ]
 
-        # self.MB1_ela_500d = pd.read_csv('../Folder_Points/500D/data_p1/ELA/ela_500d5_p1_seed1312.csv')
-        # self.MB2_ela_500d = pd.read_csv('../Folder_Points/500D/data_p2/ELA/ela_500d5_p2_seed1312.csv')
-        # self.MB3_ela_500d = pd.read_csv('../Folder_Points/500D/data_p3/ELA/ela_500d15_p3_seed1312.csv')
-
-        self.original_minmaxEla_p1 = {'disp.ratio_mean_02': 0.3180841545512229,
-                                      'ela_distr.skewness': 0.1293188522940492,
-                                      'ela_meta.lin_simple.adj_r2': 0.2210812231592529,
-                                      'ela_meta.lin_simple.intercept': 0.7444454923627558,
-                                      'ela_meta.lin_simple.coef.max': 1.0,
-                                      'ela_meta.quad_simple.adj_r2': 0.2425517809797153, 'ic.eps_ratio': 1.0,
-                                      'ic.eps_s': 1.0, 'nbc.nb_fitness.cor': 0.5102519892845082,
-                                      'ela_level.mmce_qda_25': 0.2957746230906558,
-                                      'ela_level.lda_qda_25': 0.3331012892967914}
-        self.original_minmaxEla_p2 = {'disp.ratio_mean_02': 0.613775757719448, 'ela_distr.skewness': 0.1919105264092217,
-                                      'ela_meta.lin_simple.adj_r2': 0.2228005657527632,
-                                      'ela_meta.lin_simple.intercept': 0.4325753309513677,
-                                      'ela_meta.lin_simple.coef.max': 0.3115486529327629,
-                                      'ela_meta.quad_simple.adj_r2': 0.2579866624338019,
-                                      'ic.eps_ratio': 0.864406779661017, 'ic.eps_s': 0.7478260869565218,
-                                      'nbc.nb_fitness.cor': 0.6089279644868683,
-                                      'ela_level.mmce_qda_25': 0.225352085399721,
-                                      'ela_level.lda_qda_25': 0.4880185824214766}
-        self.original_minmaxEla_p3 = {'disp.ratio_mean_02': 0.8785028761364115,
-                                      'ela_distr.skewness': 0.1827705273439356,
-                                      'ela_meta.lin_simple.adj_r2': 0.0168121027022387,
-                                      'ela_meta.lin_simple.intercept': 0.2178719275405489,
-                                      'ela_meta.lin_simple.coef.max': 0.595020107122112,
-                                      'ela_meta.quad_simple.adj_r2': 0.4266757168517114, 'ic.eps_ratio': 1.0,
-                                      'ic.eps_s': 1.0, 'nbc.nb_fitness.cor': 0.3924693159004784,
-                                      'ela_level.mmce_qda_25': 0.7743123688965757,
-                                      'ela_level.lda_qda_25': 0.1753467427267984}
-
-        self.standings_total = {}
-
-        self.log = {}
-        self.experiments_data = {}
+        self.original_minmaxEla_p1 = {
+            'disp.ratio_mean_02': 0.3180841545512229, 'ela_distr.skewness': 0.1293188522940492,
+            'ela_meta.lin_simple.adj_r2': 0.2210812231592529, 'ela_meta.lin_simple.intercept': 0.7444454923627558,
+            'ela_meta.lin_simple.coef.max': 1.0, 'ela_meta.quad_simple.adj_r2': 0.2425517809797153,
+            'ic.eps_ratio': 1.0, 'ic.eps_s': 1.0, 'nbc.nb_fitness.cor': 0.5102519892845082,
+            'ela_level.mmce_qda_25': 0.2957746230906558, 'ela_level.lda_qda_25': 0.3331012892967914
+        }
+        self.original_minmaxEla_p2 = {
+            'disp.ratio_mean_02': 0.613775757719448, 'ela_distr.skewness': 0.1919105264092217,
+            'ela_meta.lin_simple.adj_r2': 0.2228005657527632, 'ela_meta.lin_simple.intercept': 0.4325753309513677,
+            'ela_meta.lin_simple.coef.max': 0.3115486529327629, 'ela_meta.quad_simple.adj_r2': 0.2579866624338019,
+            'ic.eps_ratio': 0.864406779661017, 'ic.eps_s': 0.7478260869565218,
+            'nbc.nb_fitness.cor': 0.6089279644868683, 'ela_level.mmce_qda_25': 0.225352085399721,
+            'ela_level.lda_qda_25': 0.4880185824214766
+        }
+        self.original_minmaxEla_p3 = {
+            'disp.ratio_mean_02': 0.8785028761364115, 'ela_distr.skewness': 0.1827705273439356,
+            'ela_meta.lin_simple.adj_r2': 0.0168121027022387, 'ela_meta.lin_simple.intercept': 0.2178719275405489,
+            'ela_meta.lin_simple.coef.max': 0.595020107122112, 'ela_meta.quad_simple.adj_r2': 0.4266757168517114,
+            'ic.eps_ratio': 1.0, 'ic.eps_s': 1.0, 'nbc.nb_fitness.cor': 0.3924693159004784,
+            'ela_level.mmce_qda_25': 0.7743123688965757, 'ela_level.lda_qda_25': 0.1753467427267984
+        }
 
         self.min_tau = 0
         self.max_tau = 0
         self.min_fit = 0
         self.max_fit = 0
 
-        self.standings1 = pd.read_csv(f'{self.save_folder_name}/standings1.csv')
-        self.standings2 = pd.read_csv(f'{self.save_folder_name}/standings2.csv')
-        self.standings3 = pd.read_csv(f'{self.save_folder_name}/standings3.csv')
+        self.log = {}
+        self.experiments_data = {}
+        self.standings_total = {}
+        self.standings1 = None
+        self.standings2 = None
+        self.standings3 = None
 
-        self.standings_total['p1'] = self.standings1
-        self.standings_total['p2'] = self.standings2
-        self.standings_total['p3'] = self.standings3
-
-        self.standings_ELA_values = {
-            'p1': {
-                'pod1': {
-                    'disp.ratio_mean_02': 0.5447, 'ela_distr.skewness': 0.1172, 'ela_meta.lin_simple.adj_r2': 0.2974,
-                    'ela_meta.lin_simple.intercept': 0.7985, 'ela_meta.lin_simple.coef.max': 1.0064,
-                    'ela_meta.quad_simple.adj_r2': 0.2831, 'ic.eps_ratio': 1.0282, 'ic.eps_s': 0.7826,
-                    'nbc.nb_fitness.cor': 0.3845, 'ela_level.mmce_qda_25': 0.5493, 'ela_level.lda_qda_25': 0.1464
-                },
-                'pod2': {
-                    'disp.ratio_mean_02': 0.5539, 'ela_distr.skewness': 0.1172, 'ela_meta.lin_simple.adj_r2': 0.2978,
-                    'ela_meta.lin_simple.intercept': 0.7999, 'ela_meta.lin_simple.coef.max': 1.0002,
-                    'ela_meta.quad_simple.adj_r2': 0.2834, 'ic.eps_ratio': 1.0282, 'ic.eps_s': 0.7739,
-                    'nbc.nb_fitness.cor': 0.3811, 'ela_level.mmce_qda_25': 0.5408, 'ela_level.lda_qda_25': 0.1464
-                },
-                'pod3': {
-                    'disp.ratio_mean_02': 0.5598, 'ela_distr.skewness': 0.117, 'ela_meta.lin_simple.adj_r2': 0.2986,
-                    'ela_meta.lin_simple.intercept': 0.8058, 'ela_meta.lin_simple.coef.max': 0.9788,
-                    'ela_meta.quad_simple.adj_r2': 0.2841, 'ic.eps_ratio': 1.0339, 'ic.eps_s': 0.7739,
-                    'nbc.nb_fitness.cor': 0.379, 'ela_level.mmce_qda_25': 0.5394, 'ela_level.lda_qda_25': 0.1484
-                },
-                'med1': {
-                    'disp.ratio_mean_02': 0.4905, 'ela_distr.skewness': 0.2042, 'ela_meta.lin_simple.adj_r2': 0.0259,
-                    'ela_meta.lin_simple.intercept': 0.1923, 'ela_meta.lin_simple.coef.max': 0.0105,
-                    'ela_meta.quad_simple.adj_r2': 0.2018, 'ic.eps_ratio': 0.9209, 'ic.eps_s': 0.6957,
-                    'nbc.nb_fitness.cor': 0.5843, 'ela_level.mmce_qda_25': 0.4775, 'ela_level.lda_qda_25': 0.2232
-                },
-                'med2': {
-                    'disp.ratio_mean_02': 0.339, 'ela_distr.skewness': 0.1205, 'ela_meta.lin_simple.adj_r2': 0.0325,
-                    'ela_meta.lin_simple.intercept': 0.6691, 'ela_meta.lin_simple.coef.max': 0.093,
-                    'ela_meta.quad_simple.adj_r2': 0.4356, 'ic.eps_ratio': 1.0904, 'ic.eps_s': 0.8957,
-                    'nbc.nb_fitness.cor': 0.0556, 'ela_level.mmce_qda_25': 0.8169, 'ela_level.lda_qda_25': 0.1194
-                },
-                'med3': {
-                    'disp.ratio_mean_02': 0.7059, 'ela_distr.skewness': 0.1174, 'ela_meta.lin_simple.adj_r2': 0.094,
-                    'ela_meta.lin_simple.intercept': 0.5307, 'ela_meta.lin_simple.coef.max': 0.396,
-                    'ela_meta.quad_simple.adj_r2': 0.0822, 'ic.eps_ratio': 1.0621, 'ic.eps_s': 0.8348,
-                    'nbc.nb_fitness.cor': 0.1426, 'ela_level.mmce_qda_25': 0.7676, 'ela_level.lda_qda_25': 0.1262
-                },
-                'worst1': {
-                    'disp.ratio_mean_02': 0.7326, 'ela_distr.skewness': -2.0357, 'ela_meta.lin_simple.adj_r2': 0.028,
-                    'ela_meta.lin_simple.intercept': 1.1077, 'ela_meta.lin_simple.coef.max': 0.0049,
-                    'ela_meta.quad_simple.adj_r2': 0.0069, 'ic.eps_ratio': 0.2486, 'ic.eps_s': -0.0174,
-                    'nbc.nb_fitness.cor': 0.8332, 'ela_level.mmce_qda_25': 0.8085, 'ela_level.lda_qda_25': 0.1202
-                },
-                'worst2': {
-                    'disp.ratio_mean_02': 0.1521, 'ela_distr.skewness': 2.0331, 'ela_meta.lin_simple.adj_r2': 0.0286,
-                    'ela_meta.lin_simple.intercept': -0.0043, 'ela_meta.lin_simple.coef.max': 0.0068,
-                    'ela_meta.quad_simple.adj_r2': 0.0078, 'ic.eps_ratio': 0.0678, 'ic.eps_s': 0.0522,
-                    'nbc.nb_fitness.cor': 1.0982, 'ela_level.mmce_qda_25': 0.6197, 'ela_level.lda_qda_25': 0.1717
-                },
-                'worst3': {
-                    'disp.ratio_mean_02': 0.5516, 'ela_distr.skewness': -0.0072, 'ela_meta.lin_simple.adj_r2': 0.4446,
-                    'ela_meta.lin_simple.intercept': 0.7292, 'ela_meta.lin_simple.coef.max': 1.2348,
-                    'ela_meta.quad_simple.adj_r2': 0.672, 'ic.eps_ratio': 0.8079, 'ic.eps_s': 0.9043,
-                    'nbc.nb_fitness.cor': 0.5462, 'ela_level.mmce_qda_25': -0.0535, 'ela_level.lda_qda_25': 8.9405
-                }
-            },
-            'p2': {
-                'pod1': {
-                    'disp.ratio_mean_02': 0.5813, 'ela_distr.skewness': 0.1255, 'ela_meta.lin_simple.adj_r2': 0.2426,
-                    'ela_meta.lin_simple.intercept': 0.4609, 'ela_meta.lin_simple.coef.max': 0.3901,
-                    'ela_meta.quad_simple.adj_r2': 0.2371, 'ic.eps_ratio': 0.9153, 'ic.eps_s': 0.6783,
-                    'nbc.nb_fitness.cor': 0.4554, 'ela_level.mmce_qda_25': 0.3549, 'ela_level.lda_qda_25': 0.2179
-                },
-                'pod2': {
-                    'disp.ratio_mean_02': 0.6136, 'ela_distr.skewness': 0.1108, 'ela_meta.lin_simple.adj_r2': 0.2464,
-                    'ela_meta.lin_simple.intercept': 0.4974, 'ela_meta.lin_simple.coef.max': 0.3916,
-                    'ela_meta.quad_simple.adj_r2': 0.2284, 'ic.eps_ratio': 0.9209, 'ic.eps_s': 0.687,
-                    'nbc.nb_fitness.cor': 0.4449, 'ela_level.mmce_qda_25': 0.3493, 'ela_level.lda_qda_25': 0.2193
-                },
-                'pod3': {
-                    'disp.ratio_mean_02': 0.6118, 'ela_distr.skewness': 0.1112, 'ela_meta.lin_simple.adj_r2': 0.2455,
-                    'ela_meta.lin_simple.intercept': 0.4954, 'ela_meta.lin_simple.coef.max': 0.3909,
-                    'ela_meta.quad_simple.adj_r2': 0.2275, 'ic.eps_ratio': 0.9153, 'ic.eps_s': 0.687,
-                    'nbc.nb_fitness.cor': 0.4414, 'ela_level.mmce_qda_25': 0.3535, 'ela_level.lda_qda_25': 0.2183
-                },
-                'med1': {
-                    'disp.ratio_mean_02': 0.525, 'ela_distr.skewness': 0.1294, 'ela_meta.lin_simple.adj_r2': 0.0262,
-                    'ela_meta.lin_simple.intercept': 0.5545, 'ela_meta.lin_simple.coef.max': 0.0223,
-                    'ela_meta.quad_simple.adj_r2': 0.0048, 'ic.eps_ratio': 0.7571, 'ic.eps_s': 0.9304,
-                    'nbc.nb_fitness.cor': 0.3323, 'ela_level.mmce_qda_25': 0.9282, 'ela_level.lda_qda_25': 0.1246
-                },
-                'med2': {
-                    'disp.ratio_mean_02': 0.5566, 'ela_distr.skewness': 0.1067, 'ela_meta.lin_simple.adj_r2': 0.0276,
-                    'ela_meta.lin_simple.intercept': 0.6409, 'ela_meta.lin_simple.coef.max': 0.0235,
-                    'ela_meta.quad_simple.adj_r2': 0.0056, 'ic.eps_ratio': 0.8531, 'ic.eps_s': 0.8435,
-                    'nbc.nb_fitness.cor': 0.2576, 'ela_level.mmce_qda_25': 0.9577, 'ela_level.lda_qda_25': 0.1199
-                },
-                'med3': {
-                    'disp.ratio_mean_02': 0.913, 'ela_distr.skewness': 0.1963, 'ela_meta.lin_simple.adj_r2': 0.0259,
-                    'ela_meta.lin_simple.intercept': 0.3646, 'ela_meta.lin_simple.coef.max': 0.0095,
-                    'ela_meta.quad_simple.adj_r2': 0.0503, 'ic.eps_ratio': 0.9718, 'ic.eps_s': 0.8435,
-                    'nbc.nb_fitness.cor': 0.2135, 'ela_level.mmce_qda_25': 0.8254, 'ela_level.lda_qda_25': 0.1179
-                },
-                'worst1': {
-                    'disp.ratio_mean_02': 0.557, 'ela_distr.skewness': 0.1495, 'ela_meta.lin_simple.adj_r2': 0.9391,
-                    'ela_meta.lin_simple.intercept': -0.1987, 'ela_meta.lin_simple.coef.max': 3.2852,
-                    'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.9831, 'ic.eps_s': 0.7565,
-                    'nbc.nb_fitness.cor': 0.748, 'ela_level.mmce_qda_25': 0.0746, 'ela_level.lda_qda_25': 0.2817
-                },
-                'worst2': {
-                    'disp.ratio_mean_02': 0.557, 'ela_distr.skewness': 0.1495, 'ela_meta.lin_simple.adj_r2': 0.9391,
-                    'ela_meta.lin_simple.intercept': -0.1987, 'ela_meta.lin_simple.coef.max': 3.2852,
-                    'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.9831, 'ic.eps_s': 0.7565,
-                    'nbc.nb_fitness.cor': 0.748, 'ela_level.mmce_qda_25': 0.0746, 'ela_level.lda_qda_25': 0.2817
-                },
-                'worst3': {
-                    'disp.ratio_mean_02': 0.557, 'ela_distr.skewness': 0.1495, 'ela_meta.lin_simple.adj_r2': 0.9389,
-                    'ela_meta.lin_simple.intercept': -0.199, 'ela_meta.lin_simple.coef.max': 3.2852,
-                    'ela_meta.quad_simple.adj_r2': 1.0, 'ic.eps_ratio': 0.9831, 'ic.eps_s': 0.7565,
-                    'nbc.nb_fitness.cor': 0.7481, 'ela_level.mmce_qda_25': 0.0746, 'ela_level.lda_qda_25': 0.2817
-                }
-            },
-            'p3': {
-                'pod1': {
-                    'disp.ratio_mean_02': 0.9266, 'ela_distr.skewness': 0.1566, 'ela_meta.lin_simple.adj_r2': 0.1118,
-                    'ela_meta.lin_simple.intercept': 0.1934, 'ela_meta.lin_simple.coef.max': 0.5889,
-                    'ela_meta.quad_simple.adj_r2': 0.256, 'ic.eps_ratio': 1.0368, 'ic.eps_s': 0.9917,
-                    'nbc.nb_fitness.cor': 0.1944, 'ela_level.mmce_qda_25': 0.7792, 'ela_level.lda_qda_25': 0.1679
-                },
-                'pod2': {
-                    'disp.ratio_mean_02': 0.9628, 'ela_distr.skewness': 0.1564, 'ela_meta.lin_simple.adj_r2': 0.0953,
-                    'ela_meta.lin_simple.intercept': 0.2209, 'ela_meta.lin_simple.coef.max': 0.5579,
-                    'ela_meta.quad_simple.adj_r2': 0.2386, 'ic.eps_ratio': 1.0368, 'ic.eps_s': 1.0,
-                    'nbc.nb_fitness.cor': 0.1943, 'ela_level.mmce_qda_25': 0.7827, 'ela_level.lda_qda_25': 0.1687
-                },
-                'pod3': {
-                    'disp.ratio_mean_02': 0.9628, 'ela_distr.skewness': 0.1565, 'ela_meta.lin_simple.adj_r2': 0.0946,
-                    'ela_meta.lin_simple.intercept': 0.2221, 'ela_meta.lin_simple.coef.max': 0.5538,
-                    'ela_meta.quad_simple.adj_r2': 0.2426, 'ic.eps_ratio': 1.0368, 'ic.eps_s': 0.9917,
-                    'nbc.nb_fitness.cor': 0.1932, 'ela_level.mmce_qda_25': 0.7827, 'ela_level.lda_qda_25': 0.1689
-                },
-                'med1': {
-                    'disp.ratio_mean_02': 0.7889, 'ela_distr.skewness': 0.1569, 'ela_meta.lin_simple.adj_r2': 0.009,
-                    'ela_meta.lin_simple.intercept': 0.6076, 'ela_meta.lin_simple.coef.max': 0.1745,
-                    'ela_meta.quad_simple.adj_r2': 0.025, 'ic.eps_ratio': 1.0491, 'ic.eps_s': 1.0248,
-                    'nbc.nb_fitness.cor': 0.1625, 'ela_level.mmce_qda_25': 0.8121, 'ela_level.lda_qda_25': 0.1644
-                },
-                'med2': {
-                    'disp.ratio_mean_02': 0.6756, 'ela_distr.skewness': 0.1555, 'ela_meta.lin_simple.adj_r2': 0.0298,
-                    'ela_meta.lin_simple.intercept': 0.6383, 'ela_meta.lin_simple.coef.max': 0.3224,
-                    'ela_meta.quad_simple.adj_r2': 0.0309, 'ic.eps_ratio': 1.0245, 'ic.eps_s': 0.9835,
-                    'nbc.nb_fitness.cor': 0.1204, 'ela_level.mmce_qda_25': 0.8116, 'ela_level.lda_qda_25': 0.1645
-                },
-                'med3': {
-                    'disp.ratio_mean_02': 0.9679, 'ela_distr.skewness': 0.1568, 'ela_meta.lin_simple.adj_r2': 0.0204,
-                    'ela_meta.lin_simple.intercept': 0.5179, 'ela_meta.lin_simple.coef.max': 0.184,
-                    'ela_meta.quad_simple.adj_r2': 0.0211, 'ic.eps_ratio': 0.8528, 'ic.eps_s': 0.8843,
-                    'nbc.nb_fitness.cor': 0.2451, 'ela_level.mmce_qda_25': 0.8116, 'ela_level.lda_qda_25': 0.1645
-                },
-                'worst1': {
-                    'disp.ratio_mean_02': 0.0038, 'ela_distr.skewness': 0.9384, 'ela_meta.lin_simple.adj_r2': 0.0022,
-                    'ela_meta.lin_simple.intercept': 0.0075, 'ela_meta.lin_simple.coef.max': 0.0119,
-                    'ela_meta.quad_simple.adj_r2': 0.0201, 'ic.eps_ratio': 0.4908, 'ic.eps_s': 0.4298,
-                    'nbc.nb_fitness.cor': 0.9105, 'ela_level.mmce_qda_25': 0.7596, 'ela_level.lda_qda_25': 0.1799
-                },
-                'worst2': {
-                    'disp.ratio_mean_02': -0.1097, 'ela_distr.skewness': 0.1639, 'ela_meta.lin_simple.adj_r2': 0.2703,
-                    'ela_meta.lin_simple.intercept': 0.5183, 'ela_meta.lin_simple.coef.max': 3.3632,
-                    'ela_meta.quad_simple.adj_r2': 0.8505, 'ic.eps_ratio': 1.0061, 'ic.eps_s': 0.9669,
-                    'nbc.nb_fitness.cor': 0.1574, 'ela_level.mmce_qda_25': 0.5882, 'ela_level.lda_qda_25': 0.2796
-                },
-                'worst3': {
-                    'disp.ratio_mean_02': 0.5471, 'ela_distr.skewness': 0.1449, 'ela_meta.lin_simple.adj_r2': 0.77,
-                    'ela_meta.lin_simple.intercept': 0.1634, 'ela_meta.lin_simple.coef.max': 4.6152,
-                    'ela_meta.quad_simple.adj_r2': 0.9616, 'ic.eps_ratio': 0.9939, 'ic.eps_s': 0.9587,
-                    'nbc.nb_fitness.cor': 0.3481, 'ela_level.mmce_qda_25': 0.2056, 'ela_level.lda_qda_25': 0.1935
-                }
-            }
-        }
+        self.load_logs()
+        self._init_standings(force_recompute=force_recompute_standings)
 
         def define_PCA_space():
             all_problem_data = []
-            # print(self.log)
-            for p in self.log:
-                for config in self.log[p]:
-                    if 'total' not in config:
-                        for inds in self.log[p][config]:
-                            if 'total' in inds:
-                                for individual in self.log[p][config][inds]:
-                                    proxy_dic = individual['metadata']["Proxy min-max ELA values"]
-                                    all_problem_data.append(list(proxy_dic.values()))
+            for dim_ in self.log:
+                if dim_ == 'total':
+                    continue
+                for p in self.log[dim_]:
+                    if 'total' in p:
+                        continue
+                    for config in self.log[dim_][p]:
+                        if 'total' not in config:
+                            total_key = f'{config}_total'
+                            for individual in self.log[dim_][p][config].get(total_key, []):
+                                meta = self._parse_metadata(individual)
+                                proxy_dic = meta.get("Proxy min-max ELA values")
+                                if proxy_dic:
+                                    all_problem_data.append([proxy_dic[f] for f in self.features])
 
-            # Shared, global PCA model
-            if all_problem_data:
-                shared_df = pd.DataFrame(all_problem_data, columns=self.features)
-                shared_pca = PCA(n_components=2)
+            if not all_problem_data:
+                return None, None, None
 
-                # Find global PCA bounds
-                all_reduced = shared_pca.fit_transform(shared_df)
-                mb_data = [
-                    list(self.original_minmaxEla_p1.values()),
-                    list(self.original_minmaxEla_p2.values()),
-                    list(self.original_minmaxEla_p3.values())
-                ]
-                mb_df = pd.DataFrame(mb_data, columns=self.features)
-                all_mb_reduced = shared_pca.transform(mb_df)
+            shared_df = pd.DataFrame(all_problem_data, columns=self.features)
+            shared_pca = PCA(n_components=2)
 
-                pc1_min = min(all_reduced[:, 0].min(), all_mb_reduced[:, 0].min())
-                pc1_max = max(all_reduced[:, 0].max(), all_mb_reduced[:, 0].max())
-                pc2_min = min(all_reduced[:, 1].min(), all_mb_reduced[:, 1].min())
-                pc2_max = max(all_reduced[:, 1].max(), all_mb_reduced[:, 1].max())
+            all_reduced = shared_pca.fit_transform(shared_df)
+            mb_data = [
+                list(self.original_minmaxEla_p1.values()),
+                list(self.original_minmaxEla_p2.values()),
+                list(self.original_minmaxEla_p3.values()),
+            ]
+            mb_df = pd.DataFrame(mb_data, columns=self.features)
+            all_mb_reduced = shared_pca.transform(mb_df)
 
-                # Padding
-                pc1_padding = (pc1_max - pc1_min) * 0.05
-                pc2_padding = (pc2_max - pc2_min) * 0.05
+            pc1_min = min(all_reduced[:, 0].min(), all_mb_reduced[:, 0].min())
+            pc1_max = max(all_reduced[:, 0].max(), all_mb_reduced[:, 0].max())
+            pc2_min = min(all_reduced[:, 1].min(), all_mb_reduced[:, 1].min())
+            pc2_max = max(all_reduced[:, 1].max(), all_mb_reduced[:, 1].max())
 
-                global_xlim = (pc1_min - pc1_padding, pc1_max + pc1_padding)
-                global_ylim = (pc2_min - pc2_padding, pc2_max + pc2_padding)
+            pc1_padding = (pc1_max - pc1_min) * 0.05
+            pc2_padding = (pc2_max - pc2_min) * 0.05
 
+            global_xlim = (pc1_min - pc1_padding, pc1_max + pc1_padding)
+            global_ylim = (pc2_min - pc2_padding, pc2_max + pc2_padding)
             return shared_pca, global_xlim, global_ylim
 
-        self.load_logs()
+        self.pca_model, self.pca_x_lim, self.pca_y_lim = define_PCA_space()
 
-        self.pca, self.pca_x_lim, self.pca_y_lim = define_PCA_space()
+    def _init_standings(self, force_recompute: bool = False):
+        """
+        Checks if standings CSVs exist on disk for each (dim, problem) in self.log.
+        Loads them if present; otherwise extracts pod1-3, med1-3, worst1-3 from
+        self.log and saves them to CSV.
+        """
+        for dim_ in sorted(self.log.keys()):
+            if dim_ == 'total':
+                continue
+            self.standings_total.setdefault(dim_, {})
+
+            # Parse numeric dimension (e.g. 'dim15' -> 15, fallback 5)
+            m_dim = re.search(r'(\d+)', str(dim_))
+            dim_int = int(m_dim.group(1)) if m_dim else 5
+
+            for problem_ in sorted(self.log[dim_].keys()):
+                if 'total' in problem_:
+                    continue
+
+                csv_path = f'results/standings/standings_{dim_}_{problem_}.csv'
+
+                if os.path.exists(csv_path) and not force_recompute:
+                    df_standings = pd.read_csv(csv_path)
+                    print(f"Loaded existing standings: {csv_path}")
+                else:
+                    problem_total = self.log[dim_][problem_].get(f'{problem_}_total', [])
+                    if not problem_total:
+                        print(f"Warning: No individuals found for {dim_}/{problem_}; skipping standings.")
+                        continue
+
+                    print(f"Computing standings (pod/med/worst) for {dim_}/{problem_} (dim={dim_int})...")
+                    df_standings = self.get_podium_median_worst(problem_total, dim=dim_int)
+                    df_standings.to_csv(csv_path, index=False)
+                    print(f"Saved new standings to: {csv_path}")
+
+                self.standings_total[dim_][problem_] = df_standings
 
     def run(self,
             progress_plots=True,
@@ -674,57 +530,123 @@ class LLaMEAAnalyzer:
 
         return df_norm
 
-    def load_logs(self):
-        # print(self.log_dir)
-        for problem_ in os.listdir(self.log_dir):
-            # print(problem_)
-            problem_log = []  # Contains all individuals of this problem, across all configs and runs
-            self.log[problem_] = {}
-            self.experiments_data[problem_] = {}
-            for config_ in os.listdir(f'{self.log_dir}/{problem_}'):
-                config_log = []  # Contains all individuals of this config across all runs
-                self.log[problem_][config_] = {}
-                self.experiments_data[problem_][config_] = {}
-                for run_ in os.listdir(f'{self.log_dir}/{problem_}/{config_}'):
-                    run_log = []  # Contains all individuals of this run
-                    full_path = f'{self.log_dir}/{problem_}/{config_}/{run_}'
-                    with open(f"{full_path}/log.jsonl", 'r', encoding='utf-8') as f:
-                        for line in f:
-                            if line.strip():
-                                individual = json.loads(line)
-                                # Skip infinities (individuals with errors)
-                                if individual.get('fitness') != float('inf') and individual.get('fitness') != np.inf:
-                                    individual['problem'] = problem_
-                                    individual['ES_config'] = config_
-                                    individual['run'] = run_
-                                    run_log.append(individual)
-                                    config_log.append(individual)
-                                    problem_log.append(individual)
+    def load_logs(self, log_dir=None):
+        """
+        Loads logs from `{BBOB_or_MB}/{dim}/{problem}/{ES_config}/{seed}/log.jsonl`.
+        Works identically for MB (dim5/p1,p2; dim15/p3) and BBOB (dim5,10,20/fid*).
+        """
+        target_dir = log_dir if log_dir is not None else self.log_dir
+        log = {}
+        experiments_data = {}
+        total_log = []  # All individuals across all dims, problems, configs, and runs
 
-                    self.log[problem_][config_][run_] = run_log
-                    self.experiments_data[problem_][config_][run_] = self._process_to_dataframe(run_log)
-                    # 3 x 3 x 5 run_logs
-                self.log[problem_][config_][f'{config_}_total'] = config_log
-                self.experiments_data[problem_][config_][f'{config_}_total'] = self._process_to_dataframe(config_log)
-                # 3 x 3 config_logs
-            self.log[problem_][f'{problem_}_total'] = problem_log
-            self.experiments_data[problem_][f'{problem_}_total'] = self._process_to_dataframe(problem_log)
-            # 3 problem_logs
+        for dim_ in sorted(os.listdir(target_dir)):
+            dim_path = os.path.join(target_dir, dim_)
+            if not os.path.isdir(dim_path):
+                continue
+
+            dim_log = []  # All individuals of this dim, across all problems, configs, and runs
+            log[dim_] = {}
+            experiments_data[dim_] = {}
+
+            for problem_ in sorted(os.listdir(dim_path)):
+                problem_path = os.path.join(dim_path, problem_)
+                if not os.path.isdir(problem_path):
+                    continue
+
+                problem_log = []  # All individuals of this problem (p* or fid*), across configs and runs
+                log[dim_][problem_] = {}
+                experiments_data[dim_][problem_] = {}
+
+                for config_ in sorted(os.listdir(problem_path)):
+                    config_path = os.path.join(problem_path, config_)
+                    if not os.path.isdir(config_path):
+                        continue
+
+                    config_log = []  # All individuals of this config across all runs
+                    log[dim_][problem_][config_] = {}
+                    experiments_data[dim_][problem_][config_] = {}
+
+                    for run_ in sorted(os.listdir(config_path)):
+                        run_path = os.path.join(config_path, run_)
+                        jsonl_path = os.path.join(run_path, "log.jsonl")
+                        if not os.path.isdir(run_path) or not os.path.exists(jsonl_path):
+                            continue
+
+                        run_log = []  # All individuals of this run
+                        with open(jsonl_path, "r", encoding="utf-8", errors="ignore") as f:
+                            for line in f:
+                                line = line.strip()
+                                if not line:
+                                    continue
+                                individual = json.loads(line)
+                                fit = individual.get("fitness")
+
+                                # Skip infinities / NaNs / None (individuals with errors)
+                                if fit is None or not np.isfinite(float(fit)):
+                                    continue
+
+                                individual["dim"] = dim_
+                                individual["problem"] = problem_
+                                individual["ES_config"] = config_
+                                individual["run"] = run_
+
+                                run_log.append(individual)
+                                config_log.append(individual)
+                                problem_log.append(individual)
+                                dim_log.append(individual)
+                                total_log.append(individual)
+
+                        log[dim_][problem_][config_][run_] = run_log
+                        experiments_data[dim_][problem_][config_][run_] = self._process_to_dataframe(run_log)
+
+                    log[dim_][problem_][config_][f"{config_}_total"] = config_log
+                    experiments_data[dim_][problem_][config_][f"{config_}_total"] = self._process_to_dataframe(
+                        config_log)
+
+                log[dim_][problem_][f"{problem_}_total"] = problem_log
+                experiments_data[dim_][problem_][f"{problem_}_total"] = self._process_to_dataframe(problem_log)
+
+            log[dim_][f"{dim_}_total"] = dim_log
+            experiments_data[dim_][f"{dim_}_total"] = self._process_to_dataframe(dim_log)
+
+        log["total"] = total_log
+        experiments_data["total"] = self._process_to_dataframe(total_log)
+
+        self.log = log
+        self.experiments_data = experiments_data
+        print(f'Successfully loaded logs from {target_dir}...')
+        return log
 
     def _process_to_dataframe(self, log):
+        base_cols = ["id", "generation", "fitness", "dim", "problem", "ES_config", "run"]
+        if not log:
+            return pd.DataFrame(columns=base_cols + list(self.features))
+
         flat_records = []
         for ind in log:
             record = {
-                'id': ind['id'],
-                'generation': ind['generation'],
-                'fitness': ind['fitness'],
-                # 'raw_mean_distance': ind['metadata']['Raw mean distance']
+                "id": ind.get("id"),
+                "generation": ind.get("generation"),
+                "fitness": ind.get("fitness"),
+                "dim": ind.get("dim"),
+                "problem": ind.get("problem"),
+                "ES_config": ind.get("ES_config"),
+                "run": ind.get("run"),
             }
-            proxy_dic = ind['metadata']["Proxy min-max ELA values"]
-            original_dic = ind['metadata']['Original min-max ELA values']
-            for idx, feat_name in enumerate(self.features):
-                # Store error for each unique feature
-                record[feat_name] = abs(proxy_dic[feat_name] - original_dic[feat_name])
+            meta = self._parse_metadata(ind)
+            proxy_dic = meta.get("Proxy min-max ELA values") or {}
+            original_dic = meta.get("Original min-max ELA values") or {}
+            abs_dist_dic = meta.get("Absolute min-max distances") or {}
+
+            for feat_name in self.features:
+                p_val = self._to_float_or_nan(proxy_dic.get(feat_name))
+                o_val = self._to_float_or_nan(original_dic.get(feat_name))
+                if np.isfinite(p_val) and np.isfinite(o_val):
+                    record[feat_name] = abs(p_val - o_val)
+                else:
+                    record[feat_name] = self._to_float_or_nan(abs_dist_dic.get(feat_name))
+
             flat_records.append(record)
 
         return pd.DataFrame(flat_records)
@@ -1169,104 +1091,101 @@ class LLaMEAAnalyzer:
 
         return all_initial_elas
 
-    def get_podium_median_worst(self, individuals):
+    def get_podium_median_worst(self, individuals, dim: int = 5):
         """
-        Extract the best 3, median 3, and worst 3 proxies
+        Extract the best 3, median 3, and worst 3 valid proxies.
         """
-        df_sorted = pd.DataFrame(individuals).sort_values(by='fitness').reset_index(drop=True)
+        if not individuals:
+            return pd.DataFrame()
 
-        # Get rid of identical IDs and proxy code
+        df_sorted = pd.DataFrame(individuals).sort_values(by='fitness').reset_index(drop=True)
         df_sorted = df_sorted.drop_duplicates(subset='id').drop_duplicates(subset='code')
 
         podium_proxies = []
         median_proxies = []
         worst_proxies = []
 
-        # Podium
-        for id, row in df_sorted.iterrows():
-            if self._is_proxy_valid(row['code'], row['name']):
+        # Podium (best 3)
+        for _, row in df_sorted.iterrows():
+            if self._is_proxy_valid(row['code'], row['name'], dim=dim):
                 podium_proxies.append(row)
             if len(podium_proxies) == 3:
                 break
 
-        # Worst
-        for id, row in df_sorted[::-1].iterrows():  # Reverse traversal
-            if self._is_proxy_valid(row['code'], row['name']):
+        # Worst (worst 3, ordered from least bad to absolute worst)
+        for _, row in df_sorted[::-1].iterrows():
+            if self._is_proxy_valid(row['code'], row['name'], dim=dim):
                 worst_proxies.append(row)
             if len(worst_proxies) == 3:
                 break
-
-        # Fix: worst1 should be the 'best' and worst3 the absolute worst
         worst_proxies = worst_proxies[::-1]
 
+        # Median (middle 3)
         mid_start = len(df_sorted) // 2
-
-        # Absolute middle
         idx = mid_start
         med2_row = None
         med2_idx = None
         while idx < len(df_sorted):
             row = df_sorted.iloc[idx]
-            if self._is_proxy_valid(row['code'], row['name']):
+            if self._is_proxy_valid(row['code'], row['name'], dim=dim):
                 med2_row = row
                 med2_idx = idx
                 break
             idx += 1
 
         if med2_row is not None:
-            # Going backward (better) for med1
             idx = med2_idx - 1
             med1_row = None
             while idx >= 0:
                 row = df_sorted.iloc[idx]
-                if self._is_proxy_valid(row['code'], row['name']):
+                if self._is_proxy_valid(row['code'], row['name'], dim=dim):
                     med1_row = row
                     break
                 idx -= 1
 
-            # Going forward (worse) for med2
             idx = med2_idx + 1
             med3_row = None
             while idx < len(df_sorted):
                 row = df_sorted.iloc[idx]
-                if self._is_proxy_valid(row['code'], row['name']):
+                if self._is_proxy_valid(row['code'], row['name'], dim=dim):
                     med3_row = row
                     break
                 idx += 1
 
-            if med1_row is not None: median_proxies.append(med1_row)
+            if med1_row is not None:
+                median_proxies.append(med1_row)
             median_proxies.append(med2_row)
-            if med3_row is not None: median_proxies.append(med3_row)
+            if med3_row is not None:
+                median_proxies.append(med3_row)
 
         df_pod = pd.DataFrame(podium_proxies) if podium_proxies else pd.DataFrame()
         df_med = pd.DataFrame(median_proxies) if median_proxies else pd.DataFrame()
         df_wst = pd.DataFrame(worst_proxies) if worst_proxies else pd.DataFrame()
 
-        if not df_pod.empty: df_pod['standing'] = [f'pod{i + 1}' for i in range(len(df_pod))]
-        if not df_med.empty: df_med['standing'] = [f'med{i + 1}' for i in range(len(df_med))]
-        if not df_wst.empty: df_wst['standing'] = [f'worst{i + 1}' for i in range(len(df_wst))]
+        if not df_pod.empty:
+            df_pod['standing'] = [f'pod{i + 1}' for i in range(len(df_pod))]
+        if not df_med.empty:
+            df_med['standing'] = [f'med{i + 1}' for i in range(len(df_med))]
+        if not df_wst.empty:
+            df_wst['standing'] = [f'worst{i + 1}' for i in range(len(df_wst))]
 
-        df_standings = pd.concat([df_pod, df_med, df_wst])
+        return pd.concat([df_pod, df_med, df_wst], ignore_index=True)
 
-        return df_standings
-
-    def _is_proxy_valid(self, code, name):
+    def _is_proxy_valid(self, code, name, dim: int = 5):
         """
-        Validates a proxy by testing negative and positive inputs
+        Validates a proxy by testing 100 random points in [-5, 5]^dim.
         """
         try:
-            # Create an isolated environment to execute the proxy string
             local_env = {}
             exec(code, globals(), local_env)
             if name not in local_env:
                 return False
 
             proxy_class = local_env[name]
-            proxy_instance = proxy_class(dim=5)
+            proxy_instance = proxy_class(dim=dim)
             problem = proxy_instance.f
 
-            test_points = np.random.uniform(-5.0, 5.0, (100, 5))
-
+            test_points = np.random.uniform(-5.0, 5.0, (100, dim))
             for pt in test_points:
                 val = problem(pt)
                 if np.isnan(val) or np.isinf(val):
@@ -2797,47 +2716,63 @@ class LLaMEAAnalyzer:
 
 
 if __name__ == "__main__":
-    log_dir = "../data_and_results/LLaMEA_results"
-    save_folder_name = 'results'
-    algo_results = '../data_and_results/algo_results'
-    analyzer = LLaMEAAnalyzer(
-        log_dir=log_dir,
-        save_folder_name=save_folder_name,
-        aocc_path=algo_results
-    )
-    aocc_path = 'results/aocc_results.csv'
+    # log_dir = "../data_and_results/LLaMEA_results"
+    # save_folder_name = 'results'
+    # algo_results = '../data_and_results/algo_results'
+    # analyzer = LLaMEAAnalyzer(
+    #     log_dir=log_dir,
+    #     save_folder_name=save_folder_name,
+    #     aocc_path=algo_results
+    # )
 
-    # analyzer.load_logs()
-    log = analyzer.log
-    df = analyzer.experiments_data
+    mb_logs = "LLaMEA_results/MB"
+    bbob_logs = "LLaMEA_results/BBOB"
+    mb_algos = "algo_results/MB"
+    bbob_algos = "algo_results/BBOB"
 
-    analyzer.plot_manhattan_reference_evolution(
-        bbob_dir="../Folder_point_new/BBOB",
-        logs_dir="../logs_neocortex_current",
-        fids=[1, 6, 10, 15, 20],
-        dims=[5, 10, 20],
-        budget=100,
-        ylim=(0, 5),
+    mb_analyzer = LLaMEAAnalyzer(
+        log_dir=mb_logs,
+        aocc_path=mb_algos
     )
 
-    # 1. 11 pooled per-feature plots (across all selected fids and dims)
-    analyzer.plot_per_feature_distance_evolution(
-        bbob_dir="../Folder_point_new/BBOB",
-        logs_dir="../logs_neocortex_current",
-        mode="pooled",
-        fids=[1, 6, 10, 15, 20],
-        dims=[5, 10, 20],
-        budget=100,
-        ylim=(0, 1.05),
+    bbob_analyzer = LLaMEAAnalyzer(
+        log_dir=bbob_logs,
+        aocc_path=bbob_algos
     )
-
-    # 2. 11 per-feature plots per (fid, dim) pair (no pooling across fid/dim)
-    analyzer.plot_per_feature_distance_evolution(
-        bbob_dir="../Folder_point_new/BBOB",
-        logs_dir="../logs_neocortex_current",
-        mode="per_pair",
-        fids=[1, 6, 10, 15, 20],
-        dims=[5, 10, 20],
-        budget=100,
-        ylim=(0, 1.05),
-    )
+    #
+    # aocc_path = 'results/aocc_results.csv'
+    #
+    # # analyzer.load_logs()
+    # log = analyzer.log
+    # df = analyzer.experiments_data
+    #
+    # analyzer.plot_manhattan_reference_evolution(
+    #     bbob_dir="../Folder_point_new/BBOB",
+    #     logs_dir="../logs_neocortex_current",
+    #     fids=[1, 6, 10, 15, 20],
+    #     dims=[5, 10, 20],
+    #     budget=100,
+    #     ylim=(0, 5),
+    # )
+    #
+    # # 1. 11 pooled per-feature plots (across all selected fids and dims)
+    # analyzer.plot_per_feature_distance_evolution(
+    #     bbob_dir="../Folder_point_new/BBOB",
+    #     logs_dir="../logs_neocortex_current",
+    #     mode="pooled",
+    #     fids=[1, 6, 10, 15, 20],
+    #     dims=[5, 10, 20],
+    #     budget=100,
+    #     ylim=(0, 1.05),
+    # )
+    #
+    # # 2. 11 per-feature plots per (fid, dim) pair (no pooling across fid/dim)
+    # analyzer.plot_per_feature_distance_evolution(
+    #     bbob_dir="../Folder_point_new/BBOB",
+    #     logs_dir="../logs_neocortex_current",
+    #     mode="per_pair",
+    #     fids=[1, 6, 10, 15, 20],
+    #     dims=[5, 10, 20],
+    #     budget=100,
+    #     ylim=(0, 1.05),
+    # )
