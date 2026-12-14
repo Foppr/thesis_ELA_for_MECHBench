@@ -6,6 +6,7 @@ import os
 import sys
 sys.path.append('..')
 sys.path.append('../..')
+sys.path.append('../../LLaMEA_ELA')
 from tqdm import tqdm
 from main_analysis import instantiate_optimizer
 from process_results import LLaMEAAnalyzer
@@ -99,6 +100,6 @@ def main():
 if __name__ == "__main__":
     warnings.filterwarnings("ignore")
 
-    # Add jitted to protect against cholesky failing (rugged proxies vs. botorch)
+    # Add jitter to protect against cholesky failing (rugged proxies vs. botorch)
     with gpytorch.settings.cholesky_jitter(1e-3), gpytorch.settings.cholesky_max_tries(6):
         main()
