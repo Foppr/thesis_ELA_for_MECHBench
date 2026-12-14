@@ -55,76 +55,74 @@ def main():
         for fid in fids:  # 5
             fid_key = f'fid{fid}'
             total = log[dim_key][fid_key][f'{fid_key}_total']
-            proxies = analyzer.get_podium_median_worst(total)
+            proxies = analyzer.get_podium_median_worst(total, dim=dim)
 
             for optimizer_name in optimizers:  # 6
                 print("---------------------------------\n")
                 print(f"RUNNING SEED {seed} | {dim_key} | {fid_key} | OPTIMIZER {optimizer_name}\n")
                 print("---------------------------------\n")
 
-                for ranking in proxies:  # podium, median, worst
-                    for _, proxy_row in ranking.iterrows():  # 1, 2, 3 -> 9 total
-                        i += 1
-                        standing = proxy_row['standing']
-                        print(f'Starting run on {dim_key}/{fid_key}/{standing} --- {i} / {total_runs}')
+                for _, proxy_row in proxies.iterrows():  # pod1..3, med1..3, worst1..3 -> 9 total
+                    i += 1
+                    standing = proxy_row['standing']
+                    print(f'Starting run on {dim_key}/{fid_key}/{standing} --- {i} / {total_runs}')
 
-                        name = proxy_row['name']
-                        code = proxy_row['code']
+                    name = proxy_row['name']
+                    code = proxy_row['code']
+                    try:
+                        local_ns = {'np': np}
+                        exec(code, local_ns)
+                        proxy_class = local_ns[name]
+                        proxy_instance = proxy_class(dim=dim)
+                        f = proxy_instance.f
+                    except Exception as e:
+                        with open('errors_algo_runs.txt', 'a') as errors:
+                            line = (
+                                f'{dim_key} | {fid_key} | {seed} | {optimizer_name} | {standing} '
+                                f'FAILED TO INSTANTIATE PROXY --- {type(e)}: {e}\n'
+                            )
+                            errors.write(line)
+                            print(line)
+                        continue
 
-                        try:
-                            local_ns = {'np': np}
-                            exec(code, local_ns)
-                            proxy_class = local_ns[name]
-                            proxy_instance = proxy_class(dim=dim)
-                            f = proxy_instance.f
-                        except Exception as e:
-                            with open('errors_algo_runs.txt', 'a') as errors:
-                                line = (
-                                    f'{dim_key} | {fid_key} | {seed} | {optimizer_name} | {standing} '
-                                    f'FAILED TO INSTANTIATE PROXY --- {type(e)}: {e}\n'
-                                )
-                                errors.write(line)
-                                print(line)
-                            continue
+                    f_wrapped = ioh.wrap_problem(
+                        f,
+                        name=f"{dim_key}_{fid_key}_seed{seed}_{standing}_opt{optimizer_name}",
+                        optimization_type=ioh.OptimizationType.MIN,
+                        lb=-5,
+                        ub=5,
+                        dimension=dim,
+                        calculate_objective=dummy_optimum,
+                    )
 
-                        f_wrapped = ioh.wrap_problem(
-                            f,
-                            name=f"{dim_key}_{fid_key}_seed{seed}_{standing}_opt{optimizer_name}",
-                            optimization_type=ioh.OptimizationType.MIN,
-                            lb=-5,
-                            ub=5,
-                            dimension=dim,
-                            calculate_objective=dummy_optimum,
-                        )
+                    logger_root = f'analysis/logger_data/BBOB_proxies/seed{seed}/{dim_key}/{fid_key}/{standing}'
+                    existing_out = os.path.join(logger_root, optimizer_name)
+                    if os.path.exists(existing_out):
+                        shutil.rmtree(existing_out)
 
-                        logger_root = f'analysis/logger_data/BBOB_proxies/seed{seed}/{dim_key}/{fid_key}/{standing}'
-                        existing_out = os.path.join(logger_root, optimizer_name)
-                        if os.path.exists(existing_out):
-                            shutil.rmtree(existing_out)
+                    logger = ioh.logger.Analyzer(
+                        root=logger_root,
+                        folder_name=f"{optimizer_name}",
+                        algorithm_name=f"{optimizer_name}_bbob_proxy",
+                        store_positions=True,
+                        triggers=[ioh.logger.trigger.ALWAYS],
+                    )
 
-                        logger = ioh.logger.Analyzer(
-                            root=logger_root,
-                            folder_name=f"{optimizer_name}",
-                            algorithm_name=f"{optimizer_name}_bbob_proxy",
-                            store_positions=True,
-                            triggers=[ioh.logger.trigger.ALWAYS],
-                        )
+                    f_wrapped.attach_logger(logger)
+                    optimizer = instantiate_optimizer(f_wrapped, dim, optimizer_name, seed)
 
-                        f_wrapped.attach_logger(logger)
-                        optimizer = instantiate_optimizer(f_wrapped, dim, optimizer_name, seed)
+                    try:
+                        optimizer.run()
+                    except Exception as e:
+                        with open('errors_algo_runs.txt', 'a') as errors:
+                            line = (
+                                f'{dim_key} | {fid_key} | {seed} | {optimizer_name} | {standing} '
+                                f'RAN INTO AN ERROR --- {type(e)}: {e}\n'
+                            )
+                            errors.write(line)
+                            print(line)
 
-                        try:
-                            optimizer.run()
-                        except Exception as e:
-                            with open('errors_algo_runs.txt', 'a') as errors:
-                                line = (
-                                    f'{dim_key} | {fid_key} | {seed} | {optimizer_name} | {standing} '
-                                    f'RAN INTO AN ERROR --- {type(e)}: {e}\n'
-                                )
-                                errors.write(line)
-                                print(line)
-
-                        logger.close()
+                    logger.close()
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ import matplotlib.lines as mlines
 from scipy.stats import kendalltau
 import pflacco.classical_ela_features as ela
 import re
+from pathlib import Path
 
 
 class LLaMEAAnalyzer:
@@ -150,7 +151,8 @@ class LLaMEAAnalyzer:
                 if 'total' in problem_:
                     continue
 
-                csv_path = f'results/standings/standings_{dim_}_{problem_}.csv'
+                base_dir = os.path.dirname(os.path.abspath(__file__))
+                csv_path = os.path.join(base_dir, 'results', 'standings', f'standings_{dim_}_{problem_}.csv')
 
                 if os.path.exists(csv_path) and not force_recompute:
                     df_standings = pd.read_csv(csv_path)
