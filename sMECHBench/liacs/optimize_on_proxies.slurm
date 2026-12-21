@@ -7,15 +7,15 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
 #SBATCH --partition=cpu-skylake
+#SBATCH --exclude=node002,node003,node013,node004
 #SBATCH --time=24:00:00
-#SBATCH --array=0-14
+#SBATCH --array=0-14%4
 
 module load ALICE/default
 module load slurm
 module load OpenMPI/4.1.4-GCC-11.3.0
 module load OpenGL
 
-# Prevent PyTorch / NumPy from spawning extra threads on a 1-CPU job
 export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
@@ -27,4 +27,4 @@ export SEED=${SEEDS[$SLURM_ARRAY_TASK_ID]}
 
 echo "Running array task $SLURM_ARRAY_TASK_ID with SEED=$SEED"
 
-python optimize_on_proxies.py
+python -u optimize_on_proxies.py

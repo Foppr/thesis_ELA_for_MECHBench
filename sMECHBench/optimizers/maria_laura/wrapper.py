@@ -959,7 +959,7 @@ class BAxUS_botorchWrapper:
         except ImportError:
             # Fallback to the standard Expected Improvement if Log version is missing
             from botorch.acquisition.analytic import ExpectedImprovement as LogExpectedImprovement
-        # from botorch.exceptions import ModelFittingError
+        from botorch.exceptions import ModelFittingError
         try:
             from botorch.fit import fit_gpytorch_mll
         except ImportError:

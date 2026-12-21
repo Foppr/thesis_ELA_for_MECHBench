@@ -9,5 +9,5 @@ class DE:
         self.result = None
 
     def run(self):
-        self.result = differential_evolution(self.objective_function, self.bounds)#, **self.kwargs)
+        self.result = differential_evolution(self.objective_function, self.bounds, maxiter=1)#, **self.kwargs)
         return self.result

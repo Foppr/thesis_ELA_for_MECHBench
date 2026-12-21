@@ -3,6 +3,8 @@ import os
 import shutil
 import sys
 import warnings
+import glob
+import json
 
 sys.path.append('..')
 sys.path.append('../..')
@@ -18,6 +20,27 @@ from main_analysis import instantiate_optimizer
 from process_results import LLaMEAAnalyzer
 
 
+def is_run_complete(out_dir: str, expected_evals: int) -> bool:
+    json_files = glob.glob(os.path.join(out_dir, "IOHprofiler_*.json"))
+    if not json_files:
+        return False
+    try:
+        with open(json_files[0], "r", encoding="utf-8") as jf:
+            data = json.load(jf)
+        actual_evals = sum(
+            r.get("evals", 0)
+            for sc in data.get("scenarios", [])
+            for r in sc.get("runs", [])
+        )
+        return actual_evals >= expected_evals
+    except Exception:
+        dat_files = glob.glob(os.path.join(out_dir, "data_*", "*.dat"))
+        if not dat_files:
+            return False
+        with open(dat_files[0], "r", encoding="utf-8", errors="ignore") as df:
+            return sum(1 for line in df if line and line[0].isdigit()) >= expected_evals
+
+
 def load_bbob_analyzer(base_dir):
     """Loads LLaMEAAnalyzer compatibly with either log_dir or load_logs(base_dir)."""
     init_params = inspect.signature(LLaMEAAnalyzer.__init__).parameters
@@ -31,7 +54,7 @@ def load_bbob_analyzer(base_dir):
 
 
 def main():
-    dims = [5, 10, 20]
+    dims = [20]
     fids = [1, 6, 10, 15, 20]
     optimizers = ['cmaes', 'de', 'one_plus_one', 'turbo1', 'botorch', 'baxus']
     seed = int(os.environ.get("SEED", 1312))
@@ -97,6 +120,12 @@ def main():
 
                     logger_root = f'analysis/logger_data/BBOB_proxies/seed{seed}/{dim_key}/{fid_key}/{standing}'
                     existing_out = os.path.join(logger_root, optimizer_name)
+
+                    if is_run_complete(existing_out, 30 * dim):
+                        print(
+                            f'Skipping already completed {dim_key}/{fid_key}/{standing}/{optimizer_name} --- {i} / {total_runs}')
+                        continue
+
                     if os.path.exists(existing_out):
                         shutil.rmtree(existing_out)
 
