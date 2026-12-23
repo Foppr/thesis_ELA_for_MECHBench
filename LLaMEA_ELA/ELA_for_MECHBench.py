@@ -23,6 +23,10 @@ def ela_distance(s1, s2):
     features1 = s1.metadata["Proxy min-max ELA values"]
     features2 = s2.metadata["Proxy min-max ELA values"]
 
+    # Turn into arrays
+    features1 = np.array(list(features1.values()))
+    features2 = np.array(list(features2.values()))
+
     # Replace NaN values with zeros
     features1 = np.nan_to_num(features1, nan=0.0)
     features2 = np.nan_to_num(features2, nan=0.0)
@@ -175,8 +179,8 @@ class ELAForMECHBench(ELAproblem):
         proxy_ela_dic = ela_proxy.round(4).to_dict()['value']
         solution.add_metadata("Original ELA values (no min-max)", original_ela_dic)
         solution.add_metadata("Proxy ELA values (no min-max)", proxy_ela_dic)
-        print(f"ORIGINAL ELA: \n{self.original_ela_df.to_string()}")
-        print(f"PROXY ELA: \n{ela_proxy.to_string()}")
+        # print(f"ORIGINAL ELA: \n{self.original_ela_df.to_string()}")
+        # print(f"PROXY ELA: \n{ela_proxy.to_string()}")
 
         # Min-max normalization on proxy ELA values:
         stats_filtered = self.ela_stats[
@@ -199,8 +203,8 @@ class ELAForMECHBench(ELAproblem):
         proxy_ela_minmax_dic = ela_proxy_minmax.round(4).to_dict()['value']
         solution.add_metadata("Original min-max ELA values", original_ela_minmax_dic)
         solution.add_metadata("Proxy min-max ELA values", proxy_ela_minmax_dic)
-        print(f"ORIGINAL ELA MIN-MAX: \n{self.min_max_ela_df.to_string()}")
-        print(f"PROXY ELA MIN-MAX: \n{ela_proxy_minmax.to_string()}")
+        # print(f"ORIGINAL ELA MIN-MAX: \n{self.min_max_ela_df.to_string()}")
+        # print(f"PROXY ELA MIN-MAX: \n{ela_proxy_minmax.to_string()}")
 
         distances = {}
         abs_distances = {}
@@ -214,13 +218,13 @@ class ELAForMECHBench(ELAproblem):
             proxy_val = ela_proxy.iloc[i, 0]
             original_val = self.original_ela_df.iloc[i, 0]
             proxy_val_minmax = ela_proxy_minmax.iloc[i, 0]
-            print(f"proxy_val_minmax for {feature_name}: {proxy_val_minmax}\n")
+            # print(f"proxy_val_minmax for {feature_name}: {proxy_val_minmax}\n")
             original_val_minmax = self.min_max_ela_df.iloc[i, 0]
-            print(f"original_val_minmax for {feature_name}: {original_val_minmax}\n")
+            # print(f"original_val_minmax for {feature_name}: {original_val_minmax}\n")
 
             pairwise_distance = proxy_val - original_val
             pairwise_distance_minmax = proxy_val_minmax - original_val_minmax
-            print(f"pairwise_distance_minmax for {feature_name}: {pairwise_distance_minmax}\n\n")
+            # print(f"pairwise_distance_minmax for {feature_name}: {pairwise_distance_minmax}\n\n")
 
             # solution.add_metadata(f"Distance to {feature_name}", round(pairwise_distance, 3))
             distances[feature_name] = pairwise_distance
@@ -229,14 +233,14 @@ class ELAForMECHBench(ELAproblem):
             abs_distances_minmax[feature_name] = abs(pairwise_distance_minmax)
             # feedback += f"{feature_name}: {pairwise_distance: .3f} (Original value: {original_val: .3f}, proxy value: {proxy_val: .3f}) \n"
 
-        print(f"\nabs_distances_minmax: {abs_distances_minmax}\n")
+        # print(f"\nabs_distances_minmax: {abs_distances_minmax}\n")
         solution.add_metadata('Distances', distances)
         solution.add_metadata('Absolute distances', abs_distances)
         solution.add_metadata('Min-max distances', distances_minmax)
         solution.add_metadata('Absolute min-max distances', abs_distances_minmax)
 
         distance_series_minmax = (ela_proxy_minmax - self.min_max_ela_df)
-        print(f"DISTANCE SERIES MIN-MAX: \n{distance_series_minmax}")
+        # print(f"DISTANCE SERIES MIN-MAX: \n{distance_series_minmax}")
 
         # final_score = distance_series_minmax['value'].abs().mean()
         final_score = distance_series_minmax['value'].abs().sum()  # Manhattan distance
@@ -247,7 +251,7 @@ class ELAForMECHBench(ELAproblem):
         for feature_name, distance in feature_distances.items():
             feedback += f"{feature_name}: error {distance:.3f}\n"
 
-        print(f"MANHATTAN DISTANCE (min-max): \n{final_score}")
+        # print(f"MANHATTAN DISTANCE (min-max): \n{final_score}")
         solution.set_scores(
             final_score,  # Fitness
             feedback=f"{feedback}",
@@ -276,7 +280,7 @@ if __name__ == '__main__':
     # Read variables dynamically from slurm:
     problem_type = int(os.environ.get("PROBLEM_TYPE", 1))
     ES_config = (os.environ.get("ES_CONFIG", "1E1"))
-    print(ES_config)
+    # print(ES_config)
     n_parents = int(ES_config[0])
     elitism = bool(1 if ES_config[1] == "E" else 0)
     n_offspring = int(ES_config[2])
@@ -313,7 +317,7 @@ if __name__ == '__main__':
             max_workers=4,
             budget=100,
             parallel_backend="loky",
-            niching="sharing",
+            # niching="sharing",
             distance_metric=ela_distance,
             niche_radius=2.0,
             adaptive_niche_radius=True,

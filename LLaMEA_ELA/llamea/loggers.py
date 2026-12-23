@@ -4,6 +4,7 @@ from datetime import datetime
 import jsonlines
 import numpy as np
 from ConfigSpace.read_and_write import json as cs_json
+from gitdb.util import dirname
 
 
 def convert_to_serializable(data):
@@ -26,10 +27,6 @@ def convert_to_serializable(data):
 class ExperimentLogger:
     def __init__(self,
                  name="",
-                 dim=5,
-                 fid=1,
-                 config="1E1",
-                 seed=1312,
                  ):
         """
         Initializes an instance of the ExperimentLogger.
@@ -38,10 +35,10 @@ class ExperimentLogger:
         Args:
             name (str): The name of the experiment.
         """
-        self.dirname = self.create_log_dir(name, dim, fid, config, seed)
+        self.dirname = self.create_log_dir(name)
         self.attempt = 0
 
-    def create_log_dir(self, name, dim, fid, config, seed):
+    def create_log_dir(self, name):
         """
         Creates a new directory for logging experiments based on the current date and time.
         Also creates subdirectories for IOH experimenter data and code files.
@@ -49,19 +46,9 @@ class ExperimentLogger:
         Returns:
             str: The name of the created directory.
         """
-        model_name = name.split("/")[-1]
         today = datetime.today().strftime("%m-%d_%H%M%S")
-        # dirname = f"exp-{today}-{name}"
 
-        # Make parent directories
-        try: os.mkdir(f'logs/dim{dim}')
-        except Exception: pass
-        try: os.mkdir(f'logs/dim{dim}/fid{fid}')
-        except Exception: pass
-        try: os.mkdir(f'logs/dim{dim}/fid{fid}/({config})')
-        except Exception: pass
-
-        dirname = f"logs/dim{dim}/fid{fid}/({config})/exp-{today}-{name}"  # Add logs subdirectory (NEEDS TO BE MADE FIRST)
+        dirname = f'logs/{today}_{name}'
         os.mkdir(dirname)
         os.mkdir(f"{dirname}/configspace")
         os.mkdir(f"{dirname}/code")

@@ -69,11 +69,6 @@ class LLaMEA:
             clearing_interval: Optional[int] = None,
             evaluate_population=False,
             diff_mode: bool = False,
-
-            dim=5,
-            fid=1,
-            config="1E1",
-            seed=1312
     ):
         """
         Initializes the LLaMEA instance with provided parameters. Note that by default LLaMEA maximizes the objective.
@@ -237,12 +232,7 @@ markdown code block labelled as diff:
         if self.log:
             modelname = self.model.replace(":", "_")
             # self.logger = ExperimentLogger(f"LLaMEA-{modelname}-{experiment_name}")
-            self.logger = ExperimentLogger(name=f"{experiment_name}",
-                                           dim=dim,
-                                           fid=fid,
-                                           config=config,
-                                           seed=seed
-                                           )
+            self.logger = ExperimentLogger(name=f"{experiment_name}")
             self.llm.set_logger(self.logger)
         else:
             self.logger = None
