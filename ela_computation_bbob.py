@@ -131,13 +131,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--n-samples', type=int, default=None,
                         help='Fixed sample count, overriding multiplier * dimension.')
     parser.add_argument('--sampling', choices=['lhs', 'sobol', 'random'], default='sobol')
-<<<<<<< HEAD
     parser.add_argument('--normalization', choices=['both', 'raw', 'minmax'], default='both')
     parser.add_argument('--output', type=Path, default=OUTPUT_CSV)
-=======
     parser.add_argument('--normalization', choices=['both', 'raw', 'minmax'], default='minmax')
     # parser.add_argument('--output', type=Path, default=OUTPUT_CSV)
->>>>>>> c387e020a2a1dd167ae2e9ca9258f1b3b31978b1
     args = parser.parse_args()
     if any(fid < 1 or fid > 24 for fid in args.fids):
         parser.error('BBOB function IDs must be between 1 and 24.')

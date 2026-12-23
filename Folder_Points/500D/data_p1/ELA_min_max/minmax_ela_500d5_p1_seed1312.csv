@@ -1,0 +1,12 @@
+feature,value
+disp.ratio_mean_02,0.31808491971662983
+ela_distr.skewness,0.11871837833489748
+ela_meta.lin_simple.adj_r2,0.766130646995465
+ela_meta.lin_simple.intercept,0.6702346089928818
+ela_meta.lin_simple.coef.max,0.8703119627889497
+ela_meta.quad_simple.adj_r2,0.7854111977858004
+ic.eps_ratio,0.7435897435897437
+ic.eps_s,0.6976744186046513
+nbc.nb_fitness.cor,0.6992734279879974
+ela_level.mmce_qda_25,0.2957746230906558
+ela_level.lda_qda_25,0.3331012892967914

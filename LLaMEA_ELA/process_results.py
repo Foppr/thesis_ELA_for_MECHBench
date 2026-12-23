@@ -20,12 +20,18 @@ class LLaMEAAnalyzer:
     def __init__(
             self,
             log_dir,
+            benchmark,
             aocc_path='results/aoccs',
             save_folder_name="results",
             updated_stats_path='../Folder_Points/500D/by_size/500D/500d_updated_ELA_stats.csv',
             original_stats_path='ela_feature_stats.csv',
             force_recompute_standings=False,
     ):
+        """
+        benchmark - str - "mechbench" or "bbob"
+        log_dir - str - folder containing LLaMEA logs
+        """
+        self.benchmark = benchmark
         self.log_dir = log_dir
         self.save_folder_name = save_folder_name
         os.makedirs(self.save_folder_name, exist_ok=True)
@@ -47,6 +53,8 @@ class LLaMEAAnalyzer:
             'ela_level.mmce_qda_25',
             'ela_level.lda_qda_25',
         ]
+
+        self.original_ela_minmax = {}  # min-max ELA vectors (from bbob or mechbench)
 
         self.original_minmaxEla_p1 = {
             'disp.ratio_mean_02': 0.3180841545512229, 'ela_distr.skewness': 0.1293188522940492,
@@ -83,8 +91,10 @@ class LLaMEAAnalyzer:
         self.standings2 = None
         self.standings3 = None
 
+        if benchmark == 'bbob': self._init_bbob()
+
         self.load_logs()
-        self._init_standings(force_recompute=force_recompute_standings)
+        # self._init_standings(force_recompute=force_recompute_standings)
 
         def define_PCA_space():
             all_problem_data = []
@@ -110,27 +120,35 @@ class LLaMEAAnalyzer:
             shared_pca = PCA(n_components=2)
 
             all_reduced = shared_pca.fit_transform(shared_df)
-            mb_data = [
-                list(self.original_minmaxEla_p1.values()),
-                list(self.original_minmaxEla_p2.values()),
-                list(self.original_minmaxEla_p3.values()),
-            ]
-            mb_df = pd.DataFrame(mb_data, columns=self.features)
-            all_mb_reduced = shared_pca.transform(mb_df)
 
-            pc1_min = min(all_reduced[:, 0].min(), all_mb_reduced[:, 0].min())
-            pc1_max = max(all_reduced[:, 0].max(), all_mb_reduced[:, 0].max())
-            pc2_min = min(all_reduced[:, 1].min(), all_mb_reduced[:, 1].min())
-            pc2_max = max(all_reduced[:, 1].max(), all_mb_reduced[:, 1].max())
+            pc1_padding = (all_reduced[:, 0].max() - all_reduced[:, 0].min()) * 0.05
+            pc2_padding = (all_reduced[:, 1].max() - all_reduced[:, 1].min()) * 0.05
 
-            pc1_padding = (pc1_max - pc1_min) * 0.05
-            pc2_padding = (pc2_max - pc2_min) * 0.05
-
-            global_xlim = (pc1_min - pc1_padding, pc1_max + pc1_padding)
-            global_ylim = (pc2_min - pc2_padding, pc2_max + pc2_padding)
+            global_xlim = (all_reduced[:, 0].min() - pc1_padding, all_reduced[:, 0].max() + pc1_padding)
+            global_ylim = (all_reduced[:, 1].min() - pc2_padding, all_reduced[:, 1].max() + pc2_padding)
             return shared_pca, global_xlim, global_ylim
 
         self.pca_model, self.pca_x_lim, self.pca_y_lim = define_PCA_space()
+
+    def _init_bbob(self):
+        # Initialize dict of min-max ela vectors per dim-fid-iid
+        base_dir = '../Folder_point_new/BBOB/ela_values_minmax'
+        for dim in os.listdir(base_dir):
+            self.original_ela_minmax[dim] = {}
+            for fid in os.listdir(os.path.join(base_dir, dim)):
+                self.original_ela_minmax[dim][fid] = {}
+                for ela_csv in os.listdir(os.path.join(base_dir, dim, fid)):
+                    iid = re.compile(r"_(iid\d+)_").search(ela_csv).group(1)
+                    ela_df = pd.read_csv(os.path.join(base_dir, dim, fid, ela_csv))
+                    self.original_ela_minmax[dim][fid][iid] = ela_df
+
+    def _init_mechbench(self):
+        # Initialize dict of min-max ela vectors per MB problem
+        base_dir = 'Folder_point_new/MECHBench/ela_values_minmax'
+        for ela_csv in os.listdir(base_dir):
+            problem = re.compile(r"_(p\d+)_").search(ela_csv).group(1)
+            ela_df = pd.read_csv(os.path.join(base_dir, ela_csv))
+            self.original_ela_minmax[problem] = ela_df
 
     def _init_standings(self, force_recompute: bool = False):
         """
@@ -675,76 +693,208 @@ class LLaMEAAnalyzer:
             original_min, original_max = original['min'], original['max']
             updated_min, updated_max = updated['min'], updated['max']
 
-    def pca(self, individuals, pre_fitted_pca, problem_type, save_folder, name_, xlim, ylim):
+    def pca(self,
+            individuals,
+            pre_fitted_pca,
+            xlim,
+            ylim,
+            dim=None,
+            config=None,
+            mb=None,
+            fid=None,
+            bsf=True,
+            bsf_mode = "prev_gen"):  # "prev_gen" | "all_time"
+        def _iid_to_pca_df(iid_df: pd.DataFrame) -> pd.DataFrame:
+            series = iid_df.set_index("feature")["value"].reindex(self.features)
+            return pd.DataFrame([series.to_numpy(dtype=float)], columns=self.features)
+
+        BBOB = False
+        problem = None
         pca_dic = {}
-        proxy_data = pd.DataFrame(columns=self.features)
-        mb_vector = pd.DataFrame(columns=self.features)
 
-        generations = []
-        if problem_type == 'p1':
-            mb_vector.loc[0] = self.original_minmaxEla_p1.values()
-        elif problem_type == 'p2':
-            mb_vector.loc[0] = self.original_minmaxEla_p2.values()
-        elif problem_type == 'p3':
-            mb_vector.loc[0] = self.original_minmaxEla_p3.values()
+        iid_reduced = {}
+        if dim and fid:
+            BBOB = True
+            problem = fid
+            for iid_idx in range(1, 6):
+                key = f"iid{iid_idx}"
+                if key in self.original_ela_minmax.get(dim, {}).get(fid, {}):
+                    vec_df = _iid_to_pca_df(self.original_ela_minmax[dim][fid][key])
+                    iid_reduced[key] = pre_fitted_pca.transform(vec_df)
 
-        for i, individual in enumerate(individuals):
-            proxy_dic = individual['metadata']["Proxy min-max ELA values"]
-            proxy_data.loc[i] = proxy_dic.values()
-            generations.append(individual['generation'])
+        # Normalize input: accept either the run-key dict from load_logs() or a flat list fallback
+        if isinstance(individuals, dict):
+            run_items = [
+                (k, v) for k, v in sorted(individuals.items())
+                if "total" not in k and isinstance(v, list) and len(v) > 0
+            ]
+        else:
+            run_items = [("run_0", list(individuals))]
 
-        generations = pd.Series(generations)
-
-        proxies_reduced = pre_fitted_pca.transform(proxy_data)
-        mb_reduced = pre_fitted_pca.transform(mb_vector)
+        # Distinct marker per run (up to 5+ runs)
+        run_markers = ["o", "^", "s", "D", "P", "X"]
         expl_var = pre_fitted_pca.explained_variance_ratio_
 
         fig, ax = plt.subplots(figsize=(9, 6))
 
-        # Scatterplot
-        proxies_s = ax.scatter(
-            proxies_reduced[:, 0],
-            proxies_reduced[:, 1],
-            c=generations,
-            cmap="viridis",
-            s=40,
-            alpha=0.8,
-            edgecolors="none"
-        )
+        all_x, all_y, all_gens = [], [], []
+        cmap = plt.get_cmap("viridis")
+        gen_vals = [
+            ind.get("generation", 0)
+            for _, run_inds in run_items
+            for ind in run_inds
+        ]
+        gen_min = min(gen_vals) if gen_vals else 0
+        gen_max = max(gen_vals) if gen_vals else 1
+        gen_denom = max(gen_max - gen_min, 1e-9)
 
-        # Original MB point
-        mb_s = ax.scatter(
-            mb_reduced[:, 0],
-            mb_reduced[:, 1],
-            marker='*',
-            s=300,
-            color="red",
-            alpha=0.6,
-            edgecolors="black",
-            linewidths=0.75,
-            label=f"MB{problem_type[1]}"
+        for r_idx, (run_name, run_inds) in enumerate(run_items):
+            marker = run_markers[r_idx % len(run_markers)]
+
+            # Sort by generation so "improved over previous generation" is well-defined
+            ordered_inds = sorted(
+                run_inds,
+                key=lambda ind: (
+                    self._to_float_or_nan(ind.get("generation")),
+                    ind.get("id", 0),
+                ),
+            )
+
+            kept_rows = []
+            kept_gens = []
+            best_ref = np.inf
+
+            if bsf:
+                by_gen = {}
+                for ind in ordered_inds:
+                    meta = self._parse_metadata(ind)
+                    proxy_dic = meta.get("Proxy min-max ELA values") or {}
+                    fitness = self._to_float_or_nan(
+                        meta.get("Raw manhattan distance (min-max normalized)")
+                    )
+                    if not np.isfinite(fitness):
+                        continue
+                    g = ind.get("generation", 0)
+                    row = [self._to_float_or_nan(proxy_dic.get(f)) for f in self.features]
+                    if g not in by_gen or fitness < by_gen[g][0]:
+                        by_gen[g] = (fitness, row)
+
+                for g in sorted(by_gen.keys()):
+                    gen_best_fit, row = by_gen[g]
+                    if gen_best_fit < best_ref:
+                        kept_rows.append(row)
+                        kept_gens.append(g)
+                        if bsf_mode == "all_time":
+                            best_ref = min(best_ref, gen_best_fit)
+                        elif bsf_mode == "prev_gen":
+                            best_ref = gen_best_fit
+                        else:
+                            raise ValueError(f"Unknown bsf_mode: {bsf_mode!r}")
+            else:
+                for ind in ordered_inds:
+                    meta = self._parse_metadata(ind)
+                    proxy_dic = meta.get("Proxy min-max ELA values") or {}
+                    row = [self._to_float_or_nan(proxy_dic.get(f)) for f in self.features]
+                    kept_rows.append(row)
+                    kept_gens.append(ind.get("generation", 0))
+
+            if not kept_rows:
+                continue
+
+            run_df = pd.DataFrame(kept_rows, columns=self.features)
+            run_reduced = pre_fitted_pca.transform(run_df)
+            pca_dic[run_name] = run_reduced
+
+            seed_match = re.search(r"(seed\d+)", run_name)
+            label = seed_match.group(1) if seed_match else run_name
+
+            # Trajectory connecting kept improving steps for this run
+            if len(run_reduced) > 1:
+                ax.plot(
+                    run_reduced[:, 0],
+                    run_reduced[:, 1],
+                    linestyle="-",
+                    linewidth=1.2,
+                    color="grey",
+                    alpha=0.55,
+                    zorder=2,
+                )
+
+            # Scatter points with run-specific marker and generation color
+            run_colors = [cmap((g - gen_min) / gen_denom) for g in kept_gens]
+            sc = ax.scatter(
+                run_reduced[:, 0],
+                run_reduced[:, 1],
+                c=run_colors,
+                marker=marker,
+                s=65,
+                alpha=0.9,
+                edgecolors="black",
+                linewidths=0.4,
+                label=label,
+                zorder=3,
+            )
+
+            all_x.extend(run_reduced[:, 0])
+            all_y.extend(run_reduced[:, 1])
+            all_gens.extend(kept_gens)
+
+        # Dummy mappable for colorbar when runs are plotted individually
+        sm = plt.cm.ScalarMappable(
+            cmap=cmap,
+            norm=plt.Normalize(vmin=gen_min, vmax=gen_max),
         )
+        sm.set_array([])
+
+        if BBOB:
+            if "iid1" in iid_reduced:
+                ax.scatter(
+                    iid_reduced["iid1"][:, 0],
+                    iid_reduced["iid1"][:, 1],
+                    marker="*",
+                    s=300,
+                    color="red",
+                    alpha=0.75,
+                    edgecolors="black",
+                    linewidths=0.75,
+                    label=f"F{fid}-1, {dim}",
+                    zorder=5,
+                )
+            for iid_idx in range(2, 6):
+                key = f"iid{iid_idx}"
+                if key in iid_reduced:
+                    ax.scatter(
+                        iid_reduced[key][:, 0],
+                        iid_reduced[key][:, 1],
+                        marker="o",
+                        s=150,
+                        color="grey",
+                        alpha=0.7,
+                        edgecolors="black",
+                        linewidths=0.4,
+                        label=f"{fid}-{iid_idx}, {dim}" if iid_idx == 2 else None,
+                        zorder=4,
+                    )
 
         ax.set(
-            title=f"PCA by Generations ({name_})",
+            title="PCA Trajectories by Generations",
             xlabel=f"1st Principal Component ({expl_var[0] * 100:.1f}%)",
             ylabel=f"2nd Principal Component ({expl_var[1] * 100:.1f}%)",
-            xlim=xlim,  # Global bounds
-            ylim=ylim
+            xlim=xlim,
+            ylim=ylim,
         )
-
-        # Axes
         ax.set_xticklabels([])
         ax.set_yticklabels([])
-
         ax.legend(loc="upper right", frameon=True)
 
-        # Colorbar
-        cbar = fig.colorbar(proxies_s, ax=ax)
+        cbar = fig.colorbar(sm, ax=ax)
         cbar.set_label("Evolutionary Generation", rotation=270, labelpad=15)
 
         plt.tight_layout()
-        filename = f"{self.save_folder_name}/{save_folder}/PCA_results_{name_}.png"
+        bsf_suffix = f"_bsf_{bsf_mode}" if bsf else ""
+        out_dir = os.path.join(self.save_folder_name, "pca_plots")
+        os.makedirs(out_dir, exist_ok=True)
+        filename = os.path.join(out_dir, f"PCA_results{bsf_suffix}_{dim}_{problem}_{config}.png")
         plt.savefig(filename, dpi=900)
         plt.close()
 
@@ -2438,6 +2588,8 @@ class LLaMEAAnalyzer:
                 plt.close(fig)
                 print(f"Saved {save_path}")
 
+
+
     def plot_per_feature_distance_evolution(
         self,
         bbob_dir: str,
@@ -2732,15 +2884,34 @@ if __name__ == "__main__":
     mb_algos = "algo_results/MB"
     bbob_algos = "algo_results/BBOB"
 
-    mb_analyzer = LLaMEAAnalyzer(
-        log_dir=mb_logs,
-        aocc_path=mb_algos
-    )
+    # mb_analyzer = LLaMEAAnalyzer(
+    #     log_dir=mb_logs,
+    #     aocc_path=mb_algos
+    # )
 
     bbob_analyzer = LLaMEAAnalyzer(
         log_dir=bbob_logs,
-        aocc_path=bbob_algos
+        aocc_path=bbob_algos,
+        benchmark='bbob'
     )
+
+    for dim in bbob_analyzer.log:
+        if 'total' not in dim:
+            for problem in bbob_analyzer.log[dim]:
+                if 'total' not in problem:
+                    for config in bbob_analyzer.log[dim][problem]:
+                        if 'total' not in config:
+                            bbob_analyzer.pca(
+                                bbob_analyzer.log[dim][problem][config],
+                                bbob_analyzer.pca_model,
+                                dim=dim,
+                                fid=problem,
+                                config=config,
+                                xlim=bbob_analyzer.pca_x_lim,
+                                ylim=bbob_analyzer.pca_y_lim,
+                                bsf_mode="all_time"
+                            )
+
     #
     # aocc_path = 'results/aocc_results.csv'
     #

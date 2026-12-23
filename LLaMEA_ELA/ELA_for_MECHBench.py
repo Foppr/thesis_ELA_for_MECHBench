@@ -69,9 +69,7 @@ class ELAForMECHBench(ELAproblem):
         self.dim = dim
 
         points_df = pd.read_csv(f"{abs_path}/points/{size}d{dim}_p{problem_type}_seed1312.csv", index_col='id')
-        min_max_points_df = pd.read_csv(f"{abs_path}/points_min_max/min_max_{size}d{dim}_p{problem_type}_seed1312.csv", index_col='id')
         self.X = points_df.iloc[:, :dim]  # x0-x4 for p1-2, x0-x14 for p3
-        self.X_scaled = min_max_points_df.iloc[:, :dim]
         self.original_ela_df = pd.read_csv(f"{abs_path}/ELA/ela_{size}d{dim}_p{problem_type}_seed1312.csv", index_col='feature')
         self.min_max_ela_df = pd.read_csv(f"{abs_path}/ELA_min_max/minmax_ela_{size}d{dim}_p{problem_type}_seed1312.csv", index_col='feature')
 
@@ -165,7 +163,7 @@ class ELAForMECHBench(ELAproblem):
             # Scale y
             y_scaled = (y - y.min()) / (y.max() - y.min())
 
-        ela_proxy = self.compute_ela(self.X_scaled, y_scaled)
+        ela_proxy = self.compute_ela(self.X, y_scaled)
         ela_proxy = pd.Series(ela_proxy)
         ela_proxy = ela_proxy.reset_index()
         ela_proxy.columns = ['feature', 'value']

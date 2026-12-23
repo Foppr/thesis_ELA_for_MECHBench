@@ -1,0 +1,37 @@
+FIXED MB POINTS -- no updates
+
+---- PROBLEM p3 ----
+-0.855856 > -1.496496. Updating!
+New row:      dimension      dataset       feature      mean       std       min       max  count  n_missing
+129         20  BBOB_SM_all  ic.eps_ratio -2.218321  0.398603 -4.119119 -0.855856   1233          0
+-0.175175 > -1.116116. Updating!
+New row:      dimension      dataset   feature      mean       std       min       max  count  n_missing
+127         20  BBOB_SM_all  ic.eps_s -1.450303  0.175901 -2.597598 -0.175175   1233          0
+---- PROBLEM p1 ----
+---- PROBLEM p2 ----
+ 0.125125 > -0.195195. Updating!
+New row:    dimension      dataset   feature      mean       std       min       max  count  n_missing
+1          5  BBOB_SM_all  ic.eps_s -0.804142  0.234479 -1.596597  0.125125   1233          0
+
+
+
+OLD MB POINTS:
+
+---- PROBLEM p3 ----
+-0.855856 > -1.496496. Updating!
+New row:      dimension      dataset       feature      mean       std       min       max  count  n_missing
+129         20  BBOB_SM_all  ic.eps_ratio -2.218321  0.398603 -4.119119 -0.855856   1233          0
+-0.175175 > -1.116116. Updating!
+New row:      dimension      dataset   feature      mean       std       min       max  count  n_missing
+127         20  BBOB_SM_all  ic.eps_s -1.450303  0.175901 -2.597598 -0.175175   1233          0
+---- PROBLEM p1 ----
+ 0.304726 >  0.105990. Updating!
+New row:     dimension      dataset                       feature      mean     std      min       max  count  n_missing
+19          5  BBOB_SM_all  ela_meta.lin_simple.coef.max  0.025862  0.0214  0.00048  0.304726   1233          0
+-0.475475 > -0.895896. Updating!
+New row:    dimension      dataset       feature      mean       std       min       max  count  n_missing
+3          5  BBOB_SM_all  ic.eps_ratio -1.697184  0.415989 -4.019019 -0.475475   1233          0
+ 0.705706 > -0.195195. Updating!
+New row:    dimension      dataset   feature      mean       std       min       max  count  n_missing
+1          5  BBOB_SM_all  ic.eps_s -0.804142  0.234479 -1.596597  0.705706   1233          0
+---- PROBLEM p2 ----
