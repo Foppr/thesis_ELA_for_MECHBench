@@ -633,8 +633,8 @@ With code:
             self.generation += 1
 
             # Log AFTER niching but BEFORE updating ind.fitness (see self.selection order)
-            # if self.log:
-            #     self.logger.log_population(new_population)
+            if self.log and self.niching != "sharing":
+                self.logger.log_population(new_population)
 
             # Update population and the best solution
             self.population = self.selection(self.population, new_population)

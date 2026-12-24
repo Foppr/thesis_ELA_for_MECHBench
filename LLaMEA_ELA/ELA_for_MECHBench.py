@@ -153,19 +153,25 @@ class ELAForMECHBench(ELAproblem):
         objective_values = {}
         ela_per_seed = {}
 
-        y = self.X.apply(problem, axis=1)  # Per seed, get y by evaluating the proxy on X
-        # if not isinstance(y, pd.core.series.Series):
-        #     print(f"y for seed {seed} and problem {solution.name}: {y}")
+        def _eval_scalar(row):
+            val = np.asarray(problem(row.to_numpy(dtype=float)))
+            if np.iscomplexobj(val):
+                raise ValueError("f(x) returned a complex value")
+            val = val.astype(float)
+            if val.size != 1:
+                raise ValueError(f"Expected scalar output from f(x), got shape {val.shape}")
+            return float(val.item())
+
+        y = self.X.apply(_eval_scalar, axis=1)  # Guaranteed 1D float Series
 
         # Pre-processing and normalization
-        y[y == 0] = 0.1 ** 100  # since y=0 breaks log
-        if y.max() == y.min():
-            for i in range(len(y)):
-                y[i] = 0
-            y_scaled = y
+        y = y.where(y != 0, 1e-100)  # since y=0 breaks log
+        y_min, y_max = float(y.min()), float(y.max())
+        if y_max == y_min:
+            y_scaled = pd.Series(0.0, index=y.index)
         else:
             # Scale y
-            y_scaled = (y - y.min()) / (y.max() - y.min())
+            y_scaled = (y - y_min) / (y_max - y_min)
 
         ela_proxy = self.compute_ela(self.X, y_scaled)
         ela_proxy = pd.Series(ela_proxy)
